@@ -52,6 +52,7 @@ pub fn run() {
             commands::watcher::start_watcher,
             commands::watcher::stop_watcher,
             commands::tasks::get_tasks,
+            commands::tasks::update_task_status,
             commands::plans::get_plans,
         ])
         .run(tauri::generate_context!())

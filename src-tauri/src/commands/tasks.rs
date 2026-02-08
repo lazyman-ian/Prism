@@ -100,6 +100,57 @@ fn find_first_team_dir(tasks_base: &PathBuf) -> Result<PathBuf, String> {
     Err("No team directories found".to_string())
 }
 
+/// Update task status
+///
+/// Updates the status field of a task JSON file in ~/.claude/tasks/[team]/task-[id].json
+#[tauri::command]
+pub fn update_task_status(
+    task_id: String,
+    status: String,
+    team_name: Option<String>,
+) -> Result<(), String> {
+    let home_dir = dirs::home_dir().ok_or("Failed to get home directory")?;
+    let tasks_base = home_dir.join(".claude/tasks");
+
+    let team_dir = if let Some(name) = team_name {
+        tasks_base.join(name)
+    } else {
+        find_first_team_dir(&tasks_base)?
+    };
+
+    if !team_dir.exists() {
+        return Err(format!("Team directory does not exist: {:?}", team_dir));
+    }
+
+    // Find task file
+    let task_file = team_dir.join(format!("task-{}.json", task_id));
+
+    if !task_file.exists() {
+        return Err(format!("Task file not found: {:?}", task_file));
+    }
+
+    // Read current task
+    let mut task = load_task(&task_file)?;
+
+    // Update status and timestamp
+    task.status = status;
+    task.updated_at = Some(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as i64
+    );
+
+    // Write back
+    let json = serde_json::to_string_pretty(&task)
+        .map_err(|e| format!("Failed to serialize task: {}", e))?;
+
+    fs::write(&task_file, json)
+        .map_err(|e| format!("Failed to write task file: {}", e))?;
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

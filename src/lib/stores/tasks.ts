@@ -58,6 +58,7 @@ function createTasksStore() {
 		 * Update task status
 		 */
 		async updateTaskStatus(taskId: string, status: Task['status']) {
+			// Optimistically update UI
 			update(state => ({
 				...state,
 				tasks: state.tasks.map(task =>
@@ -67,7 +68,22 @@ function createTasksStore() {
 				)
 			}));
 
-			// Backend API integration pending Phase 6 implementation
+			// Call backend API if in Tauri
+			if (isTauri) {
+				try {
+					const { invoke } = await import('@tauri-apps/api/core');
+					await invoke('update_task_status', {
+						taskId,
+						status,
+						teamName: null
+					});
+				} catch (error) {
+					console.error('Failed to update task status:', error);
+					// Reload tasks to revert optimistic update
+					await this.loadTasks();
+					throw error;
+				}
+			}
 		},
 
 		/**
