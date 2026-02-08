@@ -142,7 +142,7 @@
 			{#if toolStats.total > 0}
 				<div class="flex justify-between text-sm">
 					<span class="text-muted-foreground">Success</span>
-					<span class="font-medium text-green-500">{toolStats.successful}</span>
+					<span class="font-medium text-prism-emerald">{toolStats.successful}</span>
 				</div>
 				{#if toolStats.failed > 0}
 					<div class="flex justify-between text-sm">

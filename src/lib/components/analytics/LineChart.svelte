@@ -13,7 +13,7 @@
 		data,
 		labels,
 		title = '',
-		color = 'rgb(59, 130, 246)', // blue-500
+		color = 'rgb(71, 150, 227)', // prism-blue
 		height = 200,
 		showGrid = true,
 		showDots = true

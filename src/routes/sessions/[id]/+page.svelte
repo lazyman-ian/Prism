@@ -82,7 +82,7 @@
 
 <svelte:head>
 	<title>
-		{session ? `${session.project_name} - Session` : 'Loading...'} - Claude Session Manager
+		{session ? `${session.project_name} - Session` : 'Loading...'} - Prism
 	</title>
 </svelte:head>
 

@@ -227,7 +227,7 @@
 </script>
 
 <svelte:head>
-	<title>Sessions - Claude Session Manager</title>
+	<title>Sessions - Prism</title>
 </svelte:head>
 
 <!-- Command Palette (Global) -->

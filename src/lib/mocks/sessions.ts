@@ -55,8 +55,8 @@ export const mockSessionSummaries: SessionSummary[] = [
   },
   {
     id: "session-003",
-    project_name: "claude-session-manage",
-    project_path: "/home/user/projects/ai-dev-studio",
+    project_name: "prism",
+    project_path: "/home/user/projects/prism",
     git_branch: "main",
     started_at: now - 30 * MIN_MS,
     ended_at: null, // Still running
@@ -353,8 +353,8 @@ export const mockSessions: Session[] = [
   },
   {
     id: "session-003",
-    project_name: "claude-session-manage",
-    project_path: "/home/user/projects/ai-dev-studio",
+    project_name: "prism",
+    project_path: "/home/user/projects/prism",
     git_branch: "main",
     started_at: now - 30 * MIN_MS,
     ended_at: null,

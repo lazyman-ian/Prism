@@ -16,10 +16,10 @@
 
 	// Default colors
 	const defaultColors = [
-		'rgb(59, 130, 246)', // blue-500
-		'rgb(16, 185, 129)', // green-500
-		'rgb(251, 146, 60)', // orange-500
-		'rgb(168, 85, 247)', // purple-500
+		'rgb(71, 150, 227)', // prism-blue
+		'rgb(16, 163, 127)', // prism-emerald
+		'rgb(222, 115, 86)', // prism-peach
+		'rgb(145, 119, 199)', // prism-purple
 		'rgb(236, 72, 153)', // pink-500
 		'rgb(234, 179, 8)', // yellow-500
 		'rgb(20, 184, 166)', // teal-500

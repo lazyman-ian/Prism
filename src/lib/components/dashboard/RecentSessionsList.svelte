@@ -50,7 +50,7 @@
 		>
 			<div
 				class="h-2 w-2 rounded-full"
-				class:bg-green-500={session.status === 'active'}
+				class:bg-prism-emerald={session.status === 'active'}
 				class:bg-muted-foreground={session.status === 'completed'}
 				title={session.status === 'active' ? 'Active' : 'Completed'}
 			></div>

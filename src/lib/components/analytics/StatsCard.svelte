@@ -17,9 +17,9 @@
 
 	const trendColor = $derived(
 		computedTrend === 'up'
-			? 'text-green-500'
+			? 'text-prism-emerald'
 			: computedTrend === 'down'
-				? 'text-red-500'
+				? 'text-destructive'
 				: 'text-muted-foreground'
 	);
 </script>

@@ -83,13 +83,13 @@
 								href={item.path}
 								class="group relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors
 									{isActive
-									? 'bg-accent text-primary'
+									? 'bg-prism-purple/10 text-prism-purple'
 									: 'text-muted-foreground hover:bg-accent hover:text-foreground'}"
 								aria-label={item.label}
 								aria-current={isActive ? 'page' : undefined}
 								title={isOpen ? undefined : `${item.label} (${item.shortcut})`}
 							>
-								<Icon size={20} class={isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}>
+								<Icon size={20} class={isActive ? 'text-prism-purple' : 'text-muted-foreground group-hover:text-foreground'}>
 									{#snippet children()}
 										<path d={iconPaths[item.icon]} />
 									{/snippet}

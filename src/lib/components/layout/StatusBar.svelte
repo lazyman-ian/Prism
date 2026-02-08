@@ -84,10 +84,10 @@
 				<div class="h-2 w-2 rounded-full bg-destructive" title={error}></div>
 				<span class="text-destructive">Index error</span>
 			{:else if indexStatus.is_indexing}
-				<div class="h-2 w-2 animate-pulse rounded-full bg-primary" title="Indexing..."></div>
+				<div class="h-2 w-2 animate-pulse rounded-full bg-prism-blue" title="Indexing..."></div>
 				<span class="text-muted-foreground">Indexing...</span>
 			{:else}
-				<div class="h-2 w-2 rounded-full bg-green-500" title="Index up to date"></div>
+				<div class="h-2 w-2 rounded-full bg-prism-emerald" title="Index up to date"></div>
 				<span class="text-muted-foreground">
 					{indexStatus.total_sessions} sessions • {formatRelativeTime(indexStatus.last_indexed_at)}
 				</span>

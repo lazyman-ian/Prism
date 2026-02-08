@@ -116,10 +116,10 @@
 
 	// Tool categories for pie chart
 	const toolCategories = [
-		{ label: 'File Ops', value: 2845 + 1678 + 2123, color: 'rgb(59, 130, 246)' }, // Read+Write+Edit
-		{ label: 'Search', value: 789 + 456, color: 'rgb(16, 185, 129)' }, // Glob+Grep
-		{ label: 'Execution', value: 1456, color: 'rgb(251, 146, 60)' }, // Bash
-		{ label: 'Research', value: 123 + 89, color: 'rgb(168, 85, 247)' }, // WebSearch+WebFetch
+		{ label: 'File Ops', value: 2845 + 1678 + 2123, color: 'rgb(71, 150, 227)' }, // Read+Write+Edit
+		{ label: 'Search', value: 789 + 456, color: 'rgb(16, 163, 127)' }, // Glob+Grep
+		{ label: 'Execution', value: 1456, color: 'rgb(222, 115, 86)' }, // Bash
+		{ label: 'Research', value: 123 + 89, color: 'rgb(145, 119, 199)' }, // WebSearch+WebFetch
 		{ label: 'Other', value: 234 + 30, color: 'rgb(234, 179, 8)' } // Task+AskUserQuestion
 	];
 
@@ -147,7 +147,7 @@
 </script>
 
 <svelte:head>
-	<title>Analytics - Claude Session Manager</title>
+	<title>Analytics - Prism</title>
 </svelte:head>
 
 <div class="space-y-6">
@@ -267,7 +267,7 @@
 					data={sessionTrendData}
 					labels={tokenTrendLabels}
 					title="Sessions Over Time"
-					color="rgb(59, 130, 246)"
+					color="rgb(71, 150, 227)"
 					height={250}
 				/>
 			</div>
@@ -278,7 +278,7 @@
 					data={tokenTrendData}
 					labels={tokenTrendLabels}
 					title="Token Usage Over Time"
-					color="rgb(16, 185, 129)"
+					color="rgb(16, 163, 127)"
 					height={250}
 				/>
 			</div>
@@ -287,7 +287,7 @@
 		<!-- Insights Panel -->
 		<div class="rounded-lg border border-border bg-card p-6">
 			<div class="mb-4 flex items-center gap-2">
-				<Zap class="h-5 w-5 text-yellow-500" />
+				<Zap class="h-5 w-5 text-prism-peach" />
 				<h2 class="text-lg font-semibold">AI-Generated Insights</h2>
 			</div>
 			<div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -300,16 +300,16 @@
 								: Zap}
 					{@const bgColor =
 						insight.type === 'warning'
-							? 'bg-orange-500/10'
+							? 'bg-prism-peach/10'
 							: insight.type === 'tip'
-								? 'bg-blue-500/10'
-								: 'bg-green-500/10'}
+								? 'bg-prism-blue/10'
+								: 'bg-prism-emerald/10'}
 					{@const iconColor =
 						insight.type === 'warning'
-							? 'text-orange-500'
+							? 'text-prism-peach'
 							: insight.type === 'tip'
-								? 'text-blue-500'
-								: 'text-green-500'}
+								? 'text-prism-blue'
+								: 'text-prism-emerald'}
 					<div class="flex gap-3 rounded-lg {bgColor} p-4">
 						<Icon class="h-5 w-5 {iconColor} flex-shrink-0 mt-0.5" />
 						<div class="min-w-0 flex-1">
@@ -331,7 +331,7 @@
 					data={tokenTrendData}
 					labels={tokenTrendLabels}
 					title="Daily Token Consumption"
-					color="rgb(16, 185, 129)"
+					color="rgb(16, 163, 127)"
 					height={300}
 				/>
 			</div>
@@ -377,7 +377,7 @@
 						data={durationHistogram}
 						labels={durationBuckets}
 						title="Session Duration Distribution"
-						color="rgb(168, 85, 247)"
+						color="rgb(145, 119, 199)"
 						height={300}
 					/>
 				</div>
@@ -387,7 +387,7 @@
 						data={sessionTrendData}
 						labels={tokenTrendLabels}
 						title="Sessions Per Day"
-						color="rgb(59, 130, 246)"
+						color="rgb(71, 150, 227)"
 						height={300}
 					/>
 				</div>
@@ -409,7 +409,7 @@
 						data={toolCounts}
 						labels={toolNames}
 						title="Top 10 Tools by Usage Count"
-						color="rgb(59, 130, 246)"
+						color="rgb(71, 150, 227)"
 						height={350}
 					/>
 				</div>
@@ -444,9 +444,9 @@
 									<td class="py-2 text-right">
 										<span
 											class="rounded-full px-2 py-0.5 text-xs {tool.success_rate >= 0.95
-												? 'bg-green-500/20 text-green-500'
+												? 'bg-prism-emerald/20 text-prism-emerald'
 												: tool.success_rate >= 0.9
-													? 'bg-yellow-500/20 text-yellow-500'
+													? 'bg-prism-peach/20 text-prism-peach'
 													: 'bg-red-500/20 text-red-500'}"
 										>
 											{(tool.success_rate * 100).toFixed(1)}%

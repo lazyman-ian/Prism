@@ -35,10 +35,10 @@
 	function getLevelColor(level: 0 | 1 | 2 | 3 | 4): string {
 		const colors = {
 			0: 'bg-muted',
-			1: 'bg-primary/20',
-			2: 'bg-primary/40',
-			3: 'bg-primary/60',
-			4: 'bg-primary'
+			1: 'bg-prism-emerald/20',
+			2: 'bg-prism-emerald/40',
+			3: 'bg-prism-emerald/60',
+			4: 'bg-prism-emerald'
 		};
 		return colors[level];
 	}
@@ -56,7 +56,7 @@
 			<div class="flex flex-col gap-1">
 				{#each week as day}
 					<div
-						class="h-3 w-3 rounded-sm {getLevelColor(day.level)} transition-all hover:ring-2 hover:ring-primary/50"
+						class="h-3 w-3 rounded-sm {getLevelColor(day.level)} transition-all hover:ring-2 hover:ring-prism-emerald/50"
 						title="{formatDate(day.date)}: {day.count} sessions"
 					></div>
 				{/each}

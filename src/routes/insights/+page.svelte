@@ -164,8 +164,8 @@
 					icon: Clock,
 					title: `Peak Productivity: ${hour}:00`,
 					description: `You're most active in the ${timeOfDay}. This is your prime coding time.`,
-					color: 'text-blue-500',
-					bg: 'bg-blue-500/10'
+					color: 'text-prism-blue',
+					bg: 'bg-prism-blue/10'
 				});
 			}
 		}
@@ -176,8 +176,8 @@
 				icon: Calendar,
 				title: `Most Active: ${mostActiveDay()}`,
 				description: `${mostActiveDay()} is your most productive day with the highest session count.`,
-				color: 'text-green-500',
-				bg: 'bg-green-500/10'
+				color: 'text-prism-emerald',
+				bg: 'bg-prism-emerald/10'
 			});
 		}
 
@@ -188,24 +188,24 @@
 				icon: Target,
 				title: 'Balanced Focus',
 				description: `You prefer medium-length sessions (30-120min), showing good balance between focus and breaks.`,
-				color: 'text-purple-500',
-				bg: 'bg-purple-500/10'
+				color: 'text-prism-purple',
+				bg: 'bg-prism-purple/10'
 			});
 		} else if (patterns.long > patterns.medium) {
 			results.push({
 				icon: Target,
 				title: 'Deep Work Mode',
 				description: `You frequently engage in long sessions (>2h), indicating deep focus periods.`,
-				color: 'text-purple-500',
-				bg: 'bg-purple-500/10'
+				color: 'text-prism-purple',
+				bg: 'bg-prism-purple/10'
 			});
 		} else {
 			results.push({
 				icon: Target,
 				title: 'Quick Iterations',
 				description: `You prefer short, focused sessions, ideal for rapid iteration and quick fixes.`,
-				color: 'text-purple-500',
-				bg: 'bg-purple-500/10'
+				color: 'text-prism-purple',
+				bg: 'bg-prism-purple/10'
 			});
 		}
 
@@ -216,8 +216,8 @@
 				icon: Wrench,
 				title: `Favorite Tool: ${topTool.tool_name}`,
 				description: `This tool makes up ${((topTool.use_count / analytics.total_tool_uses) * 100).toFixed(0)}% of your workflow.`,
-				color: 'text-orange-500',
-				bg: 'bg-orange-500/10'
+				color: 'text-prism-peach',
+				bg: 'bg-prism-peach/10'
 			});
 		}
 
@@ -228,16 +228,16 @@
 				icon: Brain,
 				title: 'Action-Oriented Style',
 				description: `You average ${conv.avgToolsPerSession} tool uses per session, showing hands-on problem-solving.`,
-				color: 'text-cyan-500',
-				bg: 'bg-cyan-500/10'
+				color: 'text-prism-blue',
+				bg: 'bg-prism-blue/10'
 			});
 		} else if (conv.avgToolsPerSession < 20) {
 			results.push({
 				icon: Brain,
 				title: 'Thoughtful Approach',
 				description: `Lower tool usage suggests careful planning before execution.`,
-				color: 'text-cyan-500',
-				bg: 'bg-cyan-500/10'
+				color: 'text-prism-blue',
+				bg: 'bg-prism-blue/10'
 			});
 		}
 
@@ -251,8 +251,8 @@
 				icon: TrendingUp,
 				title: 'Highly Consistent',
 				description: `Active ${activeDays}/${totalDays} days. You maintain excellent coding consistency.`,
-				color: 'text-emerald-500',
-				bg: 'bg-emerald-500/10'
+				color: 'text-prism-emerald',
+				bg: 'bg-prism-emerald/10'
 			});
 		}
 
@@ -261,7 +261,7 @@
 </script>
 
 <svelte:head>
-	<title>Insights - Claude Session Manager</title>
+	<title>Insights - Prism</title>
 </svelte:head>
 
 <div class="space-y-6">
@@ -298,23 +298,23 @@
 					data={hourlyPattern().activity}
 					labels={hourlyPattern().hours.map((h) => `${h}:00`)}
 					title="Activity by Hour of Day"
-					color="rgb(59, 130, 246)"
+					color="rgb(71, 150, 227)"
 					height={200}
 				/>
 			</div>
 			<div class="grid grid-cols-2 gap-4 md:grid-cols-4">
 				<div class="rounded-lg border border-border bg-background p-4">
-					<div class="text-2xl font-bold text-blue-500">{peakHour()}:00</div>
+					<div class="text-2xl font-bold text-prism-blue">{peakHour()}:00</div>
 					<div class="mt-1 text-xs text-muted-foreground">Peak Hour</div>
 				</div>
 				<div class="rounded-lg border border-border bg-background p-4">
-					<div class="text-2xl font-bold text-green-500">
+					<div class="text-2xl font-bold text-prism-emerald">
 						{Math.max(...hourlyPattern().activity)}
 					</div>
 					<div class="mt-1 text-xs text-muted-foreground">Max Sessions/Hour</div>
 				</div>
 				<div class="rounded-lg border border-border bg-background p-4">
-					<div class="text-2xl font-bold text-purple-500">
+					<div class="text-2xl font-bold text-prism-purple">
 						{(
 							hourlyPattern().activity.reduce((a, b) => a + b, 0) / hourlyPattern().activity.length
 						).toFixed(1)}
@@ -322,7 +322,7 @@
 					<div class="mt-1 text-xs text-muted-foreground">Avg Sessions/Hour</div>
 				</div>
 				<div class="rounded-lg border border-border bg-background p-4">
-					<div class="text-2xl font-bold text-orange-500">
+					<div class="text-2xl font-bold text-prism-peach">
 						{hourlyPattern().activity.filter((a) => a > 20).length}h
 					</div>
 					<div class="mt-1 text-xs text-muted-foreground">High Activity Hours</div>
@@ -338,7 +338,7 @@
 			data={weekdayStats().sessions}
 			labels={weekdayStats().days}
 			title="Sessions by Day of Week"
-			color="rgb(16, 185, 129)"
+			color="rgb(16, 163, 127)"
 			height={250}
 		/>
 	</div>
@@ -388,7 +388,7 @@
 					</div>
 					<div class="h-2 w-full overflow-hidden rounded-full bg-muted">
 						<div
-							class="h-full bg-blue-500 transition-all"
+							class="h-full bg-prism-blue transition-all"
 							style:width="{(sessionPatterns().short / analytics.total_sessions) * 100}%"
 						></div>
 					</div>
@@ -400,7 +400,7 @@
 					</div>
 					<div class="h-2 w-full overflow-hidden rounded-full bg-muted">
 						<div
-							class="h-full bg-green-500 transition-all"
+							class="h-full bg-prism-emerald transition-all"
 							style:width="{(sessionPatterns().medium / analytics.total_sessions) * 100}%"
 						></div>
 					</div>
@@ -412,7 +412,7 @@
 					</div>
 					<div class="h-2 w-full overflow-hidden rounded-full bg-muted">
 						<div
-							class="h-full bg-purple-500 transition-all"
+							class="h-full bg-prism-purple transition-all"
 							style:width="{(sessionPatterns().long / analytics.total_sessions) * 100}%"
 						></div>
 					</div>

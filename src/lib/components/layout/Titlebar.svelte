@@ -60,7 +60,7 @@
 	class="flex h-12 items-center justify-between bg-card border-b border-border px-4"
 >
 	<div class="flex items-center gap-3 select-none">
-		<div class="text-lg font-semibold">Claude Session Manager</div>
+		<div class="text-lg font-semibold">Prism</div>
 	</div>
 
 	<div class="flex items-center gap-4">
@@ -70,7 +70,7 @@
 		<!-- Watcher Status -->
 		<div class="flex items-center gap-2" data-tauri-drag-region="false">
 			{#if $watcherStore.active}
-				<Badge variant="outline" class="gap-1.5 border-primary/30 bg-primary/10 text-primary">
+				<Badge variant="outline" class="gap-1.5 border-prism-emerald/30 bg-prism-emerald/10 text-prism-emerald">
 					<Icon size={12}>
 						{#snippet children()}
 							<path d={iconPaths.wifi} />

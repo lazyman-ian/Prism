@@ -83,7 +83,7 @@
 </script>
 
 <svelte:head>
-	<title>Tasks - Claude Session Manager</title>
+	<title>Tasks - Prism</title>
 </svelte:head>
 
 <div class="space-y-6">

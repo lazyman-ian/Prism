@@ -24,10 +24,10 @@
 	} as const;
 
 	const activityColors = {
-		session: 'bg-[hsl(160,84%,39%)]/10 text-[hsl(160,84%,39%)]',
-		task: 'bg-[hsl(200,70%,50%)]/10 text-[hsl(200,70%,50%)]',
-		plan: 'bg-[hsl(38,92%,50%)]/10 text-[hsl(38,92%,50%)]',
-		index: 'bg-[hsl(280,65%,60%)]/10 text-[hsl(280,65%,60%)]',
+		session: 'bg-prism-purple/10 text-prism-purple',
+		task: 'bg-prism-blue/10 text-prism-blue',
+		plan: 'bg-prism-peach/10 text-prism-peach',
+		index: 'bg-prism-emerald/10 text-prism-emerald',
 		error: 'bg-destructive/10 text-destructive'
 	};
 </script>

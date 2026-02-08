@@ -85,7 +85,7 @@
 </script>
 
 <svelte:head>
-	<title>Plans - Claude Session Manager</title>
+	<title>Plans - Prism</title>
 </svelte:head>
 
 <div class="space-y-6">

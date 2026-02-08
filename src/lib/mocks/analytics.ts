@@ -49,8 +49,8 @@ export const mockAnalytics: Analytics = {
       total_duration_ms: 38 * 60 * 60 * 1000,
       last_activity: now - 7 * DAY_MS,
     },
-    "claude-session-manage": {
-      project_name: "claude-session-manage",
+    "prism": {
+      project_name: "prism",
       session_count: 12,
       total_duration_ms: 8 * 60 * 60 * 1000,
       last_activity: now - 30 * 60 * 1000, // 30 min ago

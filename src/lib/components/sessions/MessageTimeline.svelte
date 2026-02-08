@@ -33,11 +33,11 @@
 	function getRoleBadgeClass(type: string): string {
 		switch (type) {
 			case 'user':
-				return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+				return 'bg-prism-blue/10 text-prism-blue border-prism-blue/20';
 			case 'assistant':
-				return 'bg-purple-500/10 text-purple-500 border-purple-500/20';
+				return 'bg-prism-purple/10 text-prism-purple border-prism-purple/20';
 			case 'tool_use':
-				return 'bg-green-500/10 text-green-500 border-green-500/20';
+				return 'bg-prism-emerald/10 text-prism-emerald border-prism-emerald/20';
 			default:
 				return 'bg-muted/50 text-muted-foreground border-border';
 		}

@@ -108,7 +108,7 @@
 			activeSessions = [
 				{
 					id: 'abc123',
-					project_name: 'claude-session-manage',
+					project_name: 'prism',
 					last_modified: Date.now() - 60000,
 					duration_ms: 1800000
 				},
@@ -192,11 +192,11 @@
 	function getEventColor(changeType: string): string {
 		switch (changeType) {
 			case 'created':
-				return 'text-green-500';
+				return 'text-prism-emerald';
 			case 'modified':
-				return 'text-blue-500';
+				return 'text-prism-blue';
 			case 'deleted':
-				return 'text-red-500';
+				return 'text-destructive';
 			default:
 				return 'text-muted-foreground';
 		}
@@ -204,7 +204,7 @@
 </script>
 
 <svelte:head>
-	<title>Monitor - Claude Session Manager</title>
+	<title>Monitor - Prism</title>
 </svelte:head>
 
 <div class="space-y-6">
@@ -222,13 +222,13 @@
 			onclick={watcherActive ? stopWatcher : startWatcher}
 			disabled={startingWatcher}
 			class="flex h-9 items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors {watcherActive
-				? 'border-green-500/20 bg-green-500/10 text-green-500 hover:bg-green-500/20'
+				? 'border-prism-emerald/20 bg-prism-emerald/10 text-prism-emerald hover:bg-prism-emerald/20'
 				: 'border-border bg-background hover:bg-accent'} disabled:opacity-50 disabled:cursor-not-allowed"
 		>
 			{#if startingWatcher}
 				<div class="h-2 w-2 animate-spin rounded-full border border-current border-r-transparent"></div>
 			{:else}
-				<div class="h-2 w-2 rounded-full {watcherActive ? 'bg-green-500 animate-pulse' : 'bg-muted'}"></div>
+				<div class="h-2 w-2 rounded-full {watcherActive ? 'bg-prism-emerald animate-pulse' : 'bg-muted'}"></div>
 			{/if}
 			<span>
 				{#if startingWatcher}
@@ -276,10 +276,10 @@
 				<div class="text-2xl font-bold">{indexStatus.total_sessions}</div>
 				<div class="mt-1 flex items-center gap-1 text-xs">
 					{#if indexStatus.is_indexing}
-						<div class="h-2 w-2 animate-pulse rounded-full bg-yellow-500"></div>
-						<span class="text-yellow-500">Indexing...</span>
+						<div class="h-2 w-2 animate-pulse rounded-full bg-prism-peach"></div>
+						<span class="text-prism-peach">Indexing...</span>
 					{:else if indexStatus.last_indexed_at}
-						<div class="h-2 w-2 rounded-full bg-green-500"></div>
+						<div class="h-2 w-2 rounded-full bg-prism-emerald"></div>
 						<span class="text-muted-foreground">
 							Updated {formatTime(indexStatus.last_indexed_at)}
 						</span>
@@ -329,7 +329,7 @@
 				<div class="text-2xl font-bold">{fileEvents.length}</div>
 				<div class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
 					{#if watcherActive}
-						<div class="h-2 w-2 animate-pulse rounded-full bg-green-500"></div>
+						<div class="h-2 w-2 animate-pulse rounded-full bg-prism-emerald"></div>
 						<span>Monitoring...</span>
 					{:else}
 						<div class="h-2 w-2 rounded-full bg-gray-500"></div>

@@ -85,7 +85,7 @@ export const mockDashboardStats: DashboardStats = {
   recentSessions: [
     {
       id: "session-003",
-      project: "claude-session-manage",
+      project: "prism",
       duration: 30 * 60 * 1000, // 30 min
       timestamp: now - 30 * 60 * 1000,
       status: "active",

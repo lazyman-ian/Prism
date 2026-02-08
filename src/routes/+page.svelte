@@ -321,7 +321,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard - Claude Session Manager</title>
+	<title>Dashboard - Prism</title>
 </svelte:head>
 
 <div class="space-y-6">
@@ -339,6 +339,7 @@
 			title="Total Sessions"
 			value={stats.totalSessions}
 			icon="messageSquare"
+			iconColor="prism-purple"
 			change="+{Math.floor(stats.totalSessions * stats.sessionsTrend / 100)} ({stats.sessionsTrend}%)"
 			changeType="positive"
 			subtitle="from last week"
@@ -348,6 +349,7 @@
 			title="Active Projects"
 			value={stats.activeProjects}
 			icon="folderOpen"
+			iconColor="prism-blue"
 			change="+2"
 			changeType="positive"
 			subtitle="newly added"
@@ -357,6 +359,7 @@
 			title="Today's Sessions"
 			value={todaySessions}
 			icon="activity"
+			iconColor="prism-emerald"
 			change="+2"
 			changeType="positive"
 			subtitle="since midnight"
@@ -366,6 +369,7 @@
 			title="Avg Session Duration"
 			value={formatDuration(stats.avgSessionDuration)}
 			icon="clock"
+			iconColor="prism-peach"
 			change="-10m"
 			changeType="negative"
 			subtitle="vs. last week"
@@ -387,7 +391,7 @@
 			<LineChart
 				data={tokenTrendData}
 				labels={tokenTrendLabels}
-				color="rgb(59, 130, 246)"
+				color="rgb(71, 150, 227)"
 				height={200}
 				showGrid={true}
 				showDots={false}
@@ -397,13 +401,13 @@
 		<!-- Quick Insights Panel -->
 		<div class="rounded-lg border border-border bg-card p-6">
 			<div class="mb-4 flex items-center gap-2">
-				<Zap class="h-5 w-5 text-yellow-500" />
+				<Zap class="h-5 w-5 text-prism-peach" />
 				<h2 class="text-lg font-semibold">Quick Insights</h2>
 			</div>
 			<div class="space-y-3">
 				{#each insights.slice(0, 3) as insight}
 					{@const Icon = insight.type === 'warning' ? AlertCircle : insight.type === 'tip' ? Lightbulb : Zap}
-					{@const iconColor = insight.type === 'warning' ? 'text-orange-500' : insight.type === 'tip' ? 'text-blue-500' : 'text-green-500'}
+					{@const iconColor = insight.type === 'warning' ? 'text-prism-peach' : insight.type === 'tip' ? 'text-prism-blue' : 'text-prism-emerald'}
 					<div class="flex gap-3 rounded-lg bg-muted/50 p-3">
 						<Icon class="h-4 w-4 {iconColor} flex-shrink-0 mt-0.5" />
 						<div class="min-w-0 flex-1">
@@ -483,7 +487,7 @@
 			<BarChart
 				data={dailyDurationData}
 				labels={dailyDurationLabels}
-				color="rgb(139, 92, 246)"
+				color="rgb(145, 119, 199)"
 				height={200}
 			/>
 		</div>

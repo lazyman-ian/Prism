@@ -25,8 +25,8 @@
 		color: string;
 	}> = [
 		{ key: 'pending', title: 'To Do', color: 'text-zinc-400' },
-		{ key: 'in_progress', title: 'In Progress', color: 'text-blue-400' },
-		{ key: 'completed', title: 'Done', color: 'text-green-400' }
+		{ key: 'in_progress', title: 'In Progress', color: 'text-prism-blue' },
+		{ key: 'completed', title: 'Done', color: 'text-prism-emerald' }
 	];
 
 	// Handle drag start

@@ -253,7 +253,7 @@
 								<!-- Status Dot -->
 								<div
 									class="h-2 w-2 rounded-full"
-									class:bg-green-500={!session.ended_at}
+									class:bg-prism-emerald={!session.ended_at}
 									class:bg-muted-foreground={session.ended_at}
 								></div>
 

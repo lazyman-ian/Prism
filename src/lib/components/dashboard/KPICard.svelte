@@ -6,23 +6,35 @@
 	 * Enhanced KPI Card component for Dashboard
 	 * Based on reference project's StatCard design
 	 */
+	type PrismColor = 'prism-purple' | 'prism-blue' | 'prism-emerald' | 'prism-peach';
+
 	interface KPICardProps {
 		title: string;
 		value: string | number;
 		icon?: IconName; // Icon name from iconPaths
+		iconColor?: PrismColor; // Brand color for icon
 		change?: string; // e.g., "+12%", "-3", "All synced"
 		changeType?: 'positive' | 'negative' | 'neutral'; // Change indicator type
 		subtitle?: string; // e.g., "from last hour", "vs. peak"
 		sparkline?: number[]; // Mini chart data (optional, kept for backward compatibility)
 	}
 
-	let { title, value, icon, change, changeType = 'neutral', subtitle, sparkline }: KPICardProps = $props();
+	let { title, value, icon, iconColor, change, changeType = 'neutral', subtitle, sparkline }: KPICardProps = $props();
+
+	const iconColorMap: Record<PrismColor, string> = {
+		'prism-purple': 'bg-prism-purple/10 text-prism-purple',
+		'prism-blue': 'bg-prism-blue/10 text-prism-blue',
+		'prism-emerald': 'bg-prism-emerald/10 text-prism-emerald',
+		'prism-peach': 'bg-prism-peach/10 text-prism-peach'
+	};
+
+	const iconClasses = $derived(iconColor ? iconColorMap[iconColor] : 'bg-secondary text-muted-foreground');
 
 	type IconPathType = typeof iconPaths;
 
 	// Determine change color based on type
 	const changeColor = $derived(
-		changeType === 'positive' ? 'text-[hsl(160,84%,39%)]' :
+		changeType === 'positive' ? 'text-prism-emerald' :
 		changeType === 'negative' ? 'text-destructive' :
 		'text-muted-foreground'
 	);
@@ -35,8 +47,8 @@
 			<span class="text-2xl font-bold tracking-tight text-foreground">{value}</span>
 		</div>
 		{#if icon && icon in iconPaths}
-			<div class="rounded-md bg-secondary p-2">
-				<Icon size={16} class="text-muted-foreground">
+			<div class="rounded-md p-2 {iconClasses}">
+				<Icon size={16}>
 					{#snippet children()}
 						<path d={iconPaths[icon as keyof IconPathType]} />
 					{/snippet}
