@@ -1,6 +1,6 @@
+use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
-use serde::{Deserialize, Serialize};
 
 /// Implementation plan from Claude Code
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -31,8 +31,8 @@ pub fn get_plans() -> Result<Vec<Plan>, String> {
 
     let mut plans = Vec::new();
 
-    let entries = fs::read_dir(&plans_dir)
-        .map_err(|e| format!("Failed to read plans directory: {}", e))?;
+    let entries =
+        fs::read_dir(&plans_dir).map_err(|e| format!("Failed to read plans directory: {}", e))?;
 
     for entry in entries {
         let entry = entry.map_err(|e| format!("Failed to read directory entry: {}", e))?;
@@ -56,11 +56,11 @@ pub fn get_plans() -> Result<Vec<Plan>, String> {
 }
 
 fn load_plan(path: &PathBuf) -> Result<Plan, String> {
-    let content = fs::read_to_string(path)
-        .map_err(|e| format!("Failed to read plan file: {}", e))?;
+    let content =
+        fs::read_to_string(path).map_err(|e| format!("Failed to read plan file: {}", e))?;
 
-    let metadata = fs::metadata(path)
-        .map_err(|e| format!("Failed to read file metadata: {}", e))?;
+    let metadata =
+        fs::metadata(path).map_err(|e| format!("Failed to read file metadata: {}", e))?;
 
     let created_at = metadata
         .created()
@@ -103,8 +103,8 @@ fn load_plan(path: &PathBuf) -> Result<Plan, String> {
 fn extract_title(content: &str) -> String {
     for line in content.lines() {
         let trimmed = line.trim();
-        if trimmed.starts_with("# ") {
-            return trimmed[2..].trim().to_string();
+        if let Some(stripped) = trimmed.strip_prefix("# ") {
+            return stripped.trim().to_string();
         }
     }
 

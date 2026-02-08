@@ -63,6 +63,7 @@ impl FileWatcher {
         self.receiver.try_recv().ok()
     }
 
+    #[allow(dead_code)]
     pub fn recv_timeout(&self, timeout: Duration) -> Result<WatchEvent, mpsc::RecvTimeoutError> {
         self.receiver.recv_timeout(timeout)
     }

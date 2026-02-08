@@ -36,6 +36,7 @@ impl SearchIndex {
         })
     }
 
+    #[allow(dead_code)]
     pub fn open_in_ram() -> Result<Self, AppError> {
         let (schema, session_id_field, project_name_field, content_field, timestamp_field) =
             Self::build_schema();

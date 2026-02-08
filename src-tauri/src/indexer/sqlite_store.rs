@@ -41,6 +41,7 @@ impl SqliteStore {
         Ok(store)
     }
 
+    #[allow(dead_code)]
     pub fn open_in_memory() -> Result<Self, AppError> {
         let conn = Connection::open_in_memory()?;
         let store = SqliteStore { conn };
