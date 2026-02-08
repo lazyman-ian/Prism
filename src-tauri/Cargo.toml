@@ -1,0 +1,46 @@
+[package]
+name = "ai-dev-studio"
+version = "0.1.0"
+description = "AI Dev Studio - Unified workspace for AI coding assistants"
+authors = ["lazyman"]
+license = ""
+repository = ""
+edition = "2021"
+rust-version = "1.82.0"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.5.4", features = [] }
+
+[dependencies]
+tauri = { version = "2.10.0", features = [] }
+tauri-plugin-log = "2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rusqlite = { version = "0.32", features = ["bundled"] }
+tantivy = "0.22"
+notify = "7"
+notify-debouncer-full = "0.4"
+tokio = { version = "1", features = ["full"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+anyhow = "1"
+walkdir = "2"
+log = "0.4"
+uuid = { version = "1", features = ["v4"] }
+dirs = "6"
+
+[dev-dependencies]
+tempfile = "3"
+tokio-test = "0.4"
+criterion = "0.5"
+rand = "0.8"
+
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

@@ -1,0 +1,55 @@
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Tauri
+src-tauri/target
+src-tauri/gen
+src-tauri/WixTools
+
+# Rust
+Cargo.lock
+*.pdb
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+tsc-cache/
+thoughts/
+settings.local.json
+
+# Local development files (not for open source)
+PRODUCTION_CHECKLIST.md
+VERIFY.sh
+test-data/
+.claude/
+
+# Internal documentation (not for open source)
+TEST_CHECKLIST.md
+docs/ACCEPTANCE_TEST_PLAN.md
+docs/BUSINESS_LOGIC.md
+docs/USER_STORIES.md
+docs/UIUX_ACCEPTANCE_CRITERIA.md
+docs/TEST_STRATEGY.md
