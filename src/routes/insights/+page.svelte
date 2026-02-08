@@ -1,11 +1,46 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import StatsCard from '$lib/components/analytics/StatsCard.svelte';
 	import BarChart from '$lib/components/analytics/BarChart.svelte';
-	import mockAnalytics from '$lib/mocks/analytics';
+	import { getAnalytics } from '$lib/api/analytics';
+	import type { Analytics } from '$lib/types/api';
 	import { Clock, Target, Wrench, Calendar, TrendingUp, Brain } from '@lucide/svelte';
 
-	// Load analytics data (using mock for now)
-	const analytics = $state(mockAnalytics);
+	const isTauri = typeof window !== 'undefined' && 'isTauri' in window && !!window.isTauri;
+
+	// Create empty analytics structure
+	function createEmptyAnalytics(): Analytics {
+		return {
+			total_sessions: 0,
+			total_duration_ms: 0,
+			total_messages: 0,
+			total_tool_uses: 0,
+			avg_session_duration_ms: 0,
+			by_project: {},
+			by_tool: {},
+			by_date: []
+		};
+	}
+
+	// Load analytics data
+	let analytics = $state<Analytics>(createEmptyAnalytics());
+
+	async function loadAnalytics() {
+		if (!isTauri) {
+			return;
+		}
+
+		try {
+			const ninetyDaysAgo = Date.now() - 90 * 24 * 60 * 60 * 1000;
+			analytics = await getAnalytics([ninetyDaysAgo, Date.now()]);
+		} catch (error) {
+			console.error('Failed to load analytics:', error);
+		}
+	}
+
+	onMount(() => {
+		loadAnalytics();
+	});
 
 	// Format duration
 	function formatDuration(ms: number): string {

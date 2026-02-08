@@ -11,6 +11,7 @@ $HOME/.claude/**
 ```
 
 This includes:
+
 - `~/.claude/projects/**/*.jsonl` - Session transcripts
 - `~/.claude/history.jsonl` - Global command history
 - `~/.claude/tasks/**` - Task management files
@@ -34,17 +35,21 @@ The broad `~/.claude/**` permission is necessary because:
 ### Security Measures
 
 #### Read-Only Access
+
 - The application **cannot write, modify, or delete** any files in `~/.claude/`
 - All data modifications happen in the app's local database (SQLite)
 - Original JSONL files remain untouched
 
 #### Data Privacy
+
 - All data stays **local** - no network requests to external servers
 - No telemetry or analytics collection
 - Session data never leaves your machine
 
 #### Permission Model
+
 Tauri's capability system ensures:
+
 - Only explicitly allowed paths are accessible
 - No access to other home directory contents
 - Sandboxed execution environment
@@ -52,6 +57,7 @@ Tauri's capability system ensures:
 ### Planned Improvements
 
 Future versions may implement more granular permissions if Tauri 2 supports:
+
 - Per-project directory scoping
 - Dynamic permission requests
 - User-controlled permission grants

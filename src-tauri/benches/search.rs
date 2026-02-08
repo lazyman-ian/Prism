@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion, BenchmarkId};
+use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
 use std::time::Duration;
 
 // Mock search index for benchmarking
@@ -37,19 +37,15 @@ fn bench_search_queries(c: &mut Criterion) {
                     let results = idx.search(black_box("authentication"));
                     black_box(results);
                 });
-            }
+            },
         );
 
-        group.bench_with_input(
-            BenchmarkId::new("phrase_search", size),
-            &index,
-            |b, idx| {
-                b.iter(|| {
-                    let results = idx.search(black_box("implement feature"));
-                    black_box(results);
-                });
-            }
-        );
+        group.bench_with_input(BenchmarkId::new("phrase_search", size), &index, |b, idx| {
+            b.iter(|| {
+                let results = idx.search(black_box("implement feature"));
+                black_box(results);
+            });
+        });
 
         group.bench_with_input(
             BenchmarkId::new("multi_term_search", size),
@@ -59,7 +55,7 @@ fn bench_search_queries(c: &mut Criterion) {
                     let results = idx.search(black_box("auth login api endpoint"));
                     black_box(results);
                 });
-            }
+            },
         );
     }
 
@@ -81,7 +77,7 @@ fn bench_search_pagination(c: &mut Criterion) {
                     let page: Vec<_> = all_results.drain(..size.min(all_results.len())).collect();
                     black_box(page);
                 });
-            }
+            },
         );
     }
 

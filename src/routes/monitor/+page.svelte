@@ -44,20 +44,23 @@
 	}
 	let activeSessions = $state<ActiveSession[]>([]);
 
-	onMount(async () => {
-		await loadIndexStatus();
-		await loadActiveSessions();
+	onMount(() => {
+		// Initialize data
+		(async () => {
+			await loadIndexStatus();
+			await loadActiveSessions();
 
-		if (isInTauri) {
-			// Listen for file events
-			unlistenFn = await listen<FileEvent>('session-file-changed', (event) => {
-				const newEvent = event.payload;
-				fileEvents = [newEvent, ...fileEvents].slice(0, 50); // Keep last 50 events
+			if (isInTauri) {
+				// Listen for file events
+				unlistenFn = await listen<FileEvent>('session-file-changed', (event) => {
+					const newEvent = event.payload;
+					fileEvents = [newEvent, ...fileEvents].slice(0, 50); // Keep last 50 events
 
-				// Update active sessions on file change
-				loadActiveSessions();
-			});
-		}
+					// Update active sessions on file change
+					loadActiveSessions();
+				});
+			}
+		})();
 
 		// Refresh status and active sessions periodically
 		const statusInterval = setInterval(() => {

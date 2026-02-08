@@ -41,10 +41,7 @@ pub fn get_plans() -> Result<Vec<Plan>, String> {
         if path.extension().and_then(|s| s.to_str()) == Some("md") {
             match load_plan(&path) {
                 Ok(plan) => plans.push(plan),
-                Err(e) => {
-                    eprintln!("Failed to load plan from {:?}: {}", path, e);
-                    continue;
-                }
+                Err(_) => continue,
             }
         }
     }

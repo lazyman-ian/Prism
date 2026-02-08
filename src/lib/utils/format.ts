@@ -10,19 +10,21 @@
  * @example formatDuration(null) => "Active"
  */
 export function formatDuration(ms: number | null): string {
-	if (!ms) return 'Active';
+  if (!ms) return "Active";
 
-	const hours = Math.floor(ms / (60 * 60 * 1000));
-	const minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
-	const seconds = Math.floor((ms % (60 * 1000)) / 1000);
+  const hours = Math.floor(ms / (60 * 60 * 1000));
+  const minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
+  const seconds = Math.floor((ms % (60 * 1000)) / 1000);
 
-	if (hours > 0) {
-		return minutes > 0 ? `${hours}h ${minutes}m ${seconds}s` : `${hours}h ${seconds}s`;
-	}
-	if (minutes > 0) {
-		return `${minutes}m ${seconds}s`;
-	}
-	return `${seconds}s`;
+  if (hours > 0) {
+    return minutes > 0
+      ? `${hours}h ${minutes}m ${seconds}s`
+      : `${hours}h ${seconds}s`;
+  }
+  if (minutes > 0) {
+    return `${minutes}m ${seconds}s`;
+  }
+  return `${seconds}s`;
 }
 
 /**
@@ -31,13 +33,13 @@ export function formatDuration(ms: number | null): string {
  * @example formatDurationCompact(65000) => "1m 5s"
  */
 export function formatDurationCompact(ms: number | null): string {
-	if (!ms) return '0m';
+  if (!ms) return "0m";
 
-	const hours = Math.floor(ms / (60 * 60 * 1000));
-	const minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
+  const hours = Math.floor(ms / (60 * 60 * 1000));
+  const minutes = Math.floor((ms % (60 * 60 * 1000)) / (60 * 1000));
 
-	if (hours > 0) return `${hours}h ${minutes}m`;
-	return `${minutes}m`;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${minutes}m`;
 }
 
 /**
@@ -45,12 +47,12 @@ export function formatDurationCompact(ms: number | null): string {
  * @example formatTime(1704672000000) => "14:30:45"
  */
 export function formatTime(timestamp: number): string {
-	const date = new Date(timestamp);
-	return date.toLocaleTimeString('en-US', {
-		hour: '2-digit',
-		minute: '2-digit',
-		second: '2-digit'
-	});
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 }
 
 /**
@@ -58,14 +60,14 @@ export function formatTime(timestamp: number): string {
  * @example formatDateTime(1704672000000) => "Jan 7, 2024, 2:30 PM"
  */
 export function formatDateTime(timestamp: number): string {
-	const date = new Date(timestamp);
-	return date.toLocaleString('en-US', {
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric',
-		hour: '2-digit',
-		minute: '2-digit'
-	});
+  const date = new Date(timestamp);
+  return date.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 /**
@@ -75,16 +77,16 @@ export function formatDateTime(timestamp: number): string {
  * @example formatDate(now - 604800000) => "Jan 1"
  */
 export function formatRelativeDate(timestamp: number): string {
-	const date = new Date(timestamp);
-	const now = new Date();
-	const diff = now.getTime() - date.getTime();
-	const days = Math.floor(diff / (24 * 60 * 60 * 1000));
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const days = Math.floor(diff / (24 * 60 * 60 * 1000));
 
-	if (days === 0) return 'Today';
-	if (days === 1) return 'Yesterday';
-	if (days < 7) return `${days}d ago`;
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days}d ago`;
 
-	return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 /**
@@ -94,7 +96,7 @@ export function formatRelativeDate(timestamp: number): string {
  * @example formatToolDuration(null) => "N/A"
  */
 export function formatToolDuration(ms: number | null): string {
-	if (!ms) return 'N/A';
-	if (ms < 1000) return `${ms}ms`;
-	return `${(ms / 1000).toFixed(2)}s`;
+  if (!ms) return "N/A";
+  if (ms < 1000) return `${ms}ms`;
+  return `${(ms / 1000).toFixed(2)}s`;
 }

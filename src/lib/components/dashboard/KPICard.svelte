@@ -1,38 +1,61 @@
 <script lang="ts">
+	import { Icon, iconPaths } from '$lib/components/icons';
+	import type { IconName } from '$lib/components/icons';
+
 	/**
-	 * KPI Card component for Dashboard
-	 * Displays a metric with trend indicator and sparkline
+	 * Enhanced KPI Card component for Dashboard
+	 * Based on reference project's StatCard design
 	 */
 	interface KPICardProps {
 		title: string;
 		value: string | number;
-		trend?: number; // Percentage change
-		trendLabel?: string; // e.g., "+12"
-		sparkline?: number[]; // Mini chart data
+		icon?: IconName; // Icon name from iconPaths
+		change?: string; // e.g., "+12%", "-3", "All synced"
+		changeType?: 'positive' | 'negative' | 'neutral'; // Change indicator type
+		subtitle?: string; // e.g., "from last hour", "vs. peak"
+		sparkline?: number[]; // Mini chart data (optional, kept for backward compatibility)
 	}
 
-	let { title, value, trend, trendLabel, sparkline }: KPICardProps = $props();
+	let { title, value, icon, change, changeType = 'neutral', subtitle, sparkline }: KPICardProps = $props();
 
-	// Determine trend color
-	const trendColor = $derived(
-		trend === undefined ? 'text-muted-foreground' : trend >= 0 ? 'text-green-500' : 'text-red-500'
+	type IconPathType = typeof iconPaths;
+
+	// Determine change color based on type
+	const changeColor = $derived(
+		changeType === 'positive' ? 'text-[hsl(160,84%,39%)]' :
+		changeType === 'negative' ? 'text-destructive' :
+		'text-muted-foreground'
 	);
-	const trendIcon = $derived(trend === undefined ? '' : trend >= 0 ? '↑' : '↓');
 </script>
 
-<div class="rounded-lg border border-border bg-card p-6">
-	<div class="text-sm font-medium text-muted-foreground">{title}</div>
-	<div class="mt-2 flex items-baseline gap-2">
-		<div class="text-3xl font-bold">{value}</div>
-		{#if trend !== undefined}
-			<div class="text-sm {trendColor}">
-				{trendLabel}
-				{trendIcon}{Math.abs(trend)}%
+<div class="rounded-lg border border-border bg-card p-4">
+	<div class="flex items-start justify-between">
+		<div class="flex flex-col gap-1">
+			<span class="text-xs font-medium text-muted-foreground">{title}</span>
+			<span class="text-2xl font-bold tracking-tight text-foreground">{value}</span>
+		</div>
+		{#if icon && icon in iconPaths}
+			<div class="rounded-md bg-secondary p-2">
+				<Icon size={16} class="text-muted-foreground">
+					{#snippet children()}
+						<path d={iconPaths[icon as keyof IconPathType]} />
+					{/snippet}
+				</Icon>
 			</div>
 		{/if}
 	</div>
+	<div class="mt-2 flex items-center gap-2">
+		{#if change}
+			<span class="text-xs font-medium {changeColor}">
+				{change}
+			</span>
+		{/if}
+		{#if subtitle}
+			<span class="text-xs text-muted-foreground">{subtitle}</span>
+		{/if}
+	</div>
 	{#if sparkline && sparkline.length > 0}
-		<div class="mt-4 flex h-8 items-end gap-0.5">
+		<div class="mt-3 flex h-8 items-end gap-0.5">
 			{#each sparkline as point}
 				{@const height = (point / Math.max(...sparkline)) * 100}
 				<div

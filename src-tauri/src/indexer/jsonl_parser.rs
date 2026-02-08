@@ -453,10 +453,22 @@ mod tests {
 
         let result = parse_jsonl_file(file.path()).unwrap();
         assert_eq!(result.messages.len(), 4);
-        assert!(result.messages[0].content.as_ref().unwrap().contains("你好世界"));
-        assert!(result.messages[1].content.as_ref().unwrap().contains("日本語"));
+        assert!(result.messages[0]
+            .content
+            .as_ref()
+            .unwrap()
+            .contains("你好世界"));
+        assert!(result.messages[1]
+            .content
+            .as_ref()
+            .unwrap()
+            .contains("日本語"));
         assert!(result.messages[2].content.as_ref().unwrap().contains("🚀"));
-        assert!(result.messages[3].content.as_ref().unwrap().contains("مرحبا"));
+        assert!(result.messages[3]
+            .content
+            .as_ref()
+            .unwrap()
+            .contains("مرحبا"));
     }
 
     #[test]
@@ -557,7 +569,11 @@ mod tests {
             writeln!(
                 file,
                 "{}",
-                make_jsonl_entry("user", "s1", &format!("2026-02-07T10:00:{:02}.000Z", i % 60))
+                make_jsonl_entry(
+                    "user",
+                    "s1",
+                    &format!("2026-02-07T10:00:{:02}.000Z", i % 60)
+                )
             )
             .unwrap();
         }
@@ -630,7 +646,11 @@ mod tests {
             writeln!(
                 file,
                 "{}",
-                make_jsonl_entry("user", "s1", &format!("2026-02-07T10:00:{:02}.000Z", i % 60))
+                make_jsonl_entry(
+                    "user",
+                    "s1",
+                    &format!("2026-02-07T10:00:{:02}.000Z", i % 60)
+                )
             )
             .unwrap();
         }

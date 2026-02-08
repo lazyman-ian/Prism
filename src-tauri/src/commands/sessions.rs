@@ -134,7 +134,10 @@ pub fn export_session(
     }
 }
 
-fn format_as_markdown(session: &crate::models::SessionRecord, entries: &[serde_json::Value]) -> String {
+fn format_as_markdown(
+    session: &crate::models::SessionRecord,
+    entries: &[serde_json::Value],
+) -> String {
     let mut md = String::with_capacity(entries.len() * 200);
 
     // Header
@@ -193,7 +196,10 @@ fn format_as_markdown(session: &crate::models::SessionRecord, entries: &[serde_j
                                 }
                             }
                             "tool_use" => {
-                                let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("unknown");
+                                let name = item
+                                    .get("name")
+                                    .and_then(|v| v.as_str())
+                                    .unwrap_or("unknown");
                                 md.push_str(&format!("### Tool: {}\n\n", name));
                                 if let Some(input) = item.get("input") {
                                     md.push_str("```json\n");
@@ -326,7 +332,10 @@ mod tests {
         let entry = serde_json::json!({
             "message": { "content": "plain text content" }
         });
-        assert_eq!(extract_full_content(&entry), Some("plain text content".to_string()));
+        assert_eq!(
+            extract_full_content(&entry),
+            Some("plain text content".to_string())
+        );
     }
 
     #[test]
@@ -339,6 +348,9 @@ mod tests {
                 ]
             }
         });
-        assert_eq!(extract_full_content(&entry), Some("part 1\npart 2".to_string()));
+        assert_eq!(
+            extract_full_content(&entry),
+            Some("part 1\npart 2".to_string())
+        );
     }
 }

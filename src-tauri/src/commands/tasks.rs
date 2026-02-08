@@ -1,6 +1,6 @@
+use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
-use serde::{Deserialize, Serialize};
 
 /// Task from Claude Code Task Management
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -44,8 +44,8 @@ pub fn get_tasks(team_name: Option<String>) -> Result<Vec<Task>, String> {
 
     let mut tasks = Vec::new();
 
-    let entries = fs::read_dir(&team_dir)
-        .map_err(|e| format!("Failed to read tasks directory: {}", e))?;
+    let entries =
+        fs::read_dir(&team_dir).map_err(|e| format!("Failed to read tasks directory: {}", e))?;
 
     for entry in entries {
         let entry = entry.map_err(|e| format!("Failed to read directory entry: {}", e))?;
@@ -54,10 +54,7 @@ pub fn get_tasks(team_name: Option<String>) -> Result<Vec<Task>, String> {
         if path.extension().and_then(|s| s.to_str()) == Some("json") {
             match load_task(&path) {
                 Ok(task) => tasks.push(task),
-                Err(e) => {
-                    eprintln!("Failed to load task from {:?}: {}", path, e);
-                    continue;
-                }
+                Err(_) => continue,
             }
         }
     }
@@ -73,11 +70,10 @@ pub fn get_tasks(team_name: Option<String>) -> Result<Vec<Task>, String> {
 }
 
 fn load_task(path: &PathBuf) -> Result<Task, String> {
-    let content = fs::read_to_string(path)
-        .map_err(|e| format!("Failed to read task file: {}", e))?;
+    let content =
+        fs::read_to_string(path).map_err(|e| format!("Failed to read task file: {}", e))?;
 
-    serde_json::from_str(&content)
-        .map_err(|e| format!("Failed to parse task JSON: {}", e))
+    serde_json::from_str(&content).map_err(|e| format!("Failed to parse task JSON: {}", e))
 }
 
 fn find_first_team_dir(tasks_base: &PathBuf) -> Result<PathBuf, String> {
@@ -85,8 +81,8 @@ fn find_first_team_dir(tasks_base: &PathBuf) -> Result<PathBuf, String> {
         return Err("Tasks directory does not exist".to_string());
     }
 
-    let entries = fs::read_dir(tasks_base)
-        .map_err(|e| format!("Failed to read tasks directory: {}", e))?;
+    let entries =
+        fs::read_dir(tasks_base).map_err(|e| format!("Failed to read tasks directory: {}", e))?;
 
     for entry in entries {
         let entry = entry.map_err(|e| format!("Failed to read directory entry: {}", e))?;
@@ -138,15 +134,14 @@ pub fn update_task_status(
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
-            .as_millis() as i64
+            .as_millis() as i64,
     );
 
     // Write back
     let json = serde_json::to_string_pretty(&task)
         .map_err(|e| format!("Failed to serialize task: {}", e))?;
 
-    fs::write(&task_file, json)
-        .map_err(|e| format!("Failed to write task file: {}", e))?;
+    fs::write(&task_file, json).map_err(|e| format!("Failed to write task file: {}", e))?;
 
     Ok(())
 }

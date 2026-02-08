@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
 - Initial release of AI Dev Studio
 - Session browser with full-text search (Claude Code support)
 - Task management system
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Insights and usage pattern analysis
 
 ### Technical
+
 - Tauri 2 + SvelteKit 5 architecture
 - SQLite database with WAL mode
 - Tantivy full-text search engine

@@ -25,45 +25,45 @@
  * @see Session for full session details
  */
 export interface SessionSummary {
-	/** Unique session ID (UUID format) */
-	id: string;
+  /** Unique session ID (UUID format) */
+  id: string;
 
-	/** Project display name (e.g., "housesigma-ios-native") */
-	project_name: string;
+  /** Project display name (e.g., "housesigma-ios-native") */
+  project_name: string;
 
-	/** Absolute path to project directory */
-	project_path: string;
+  /** Absolute path to project directory */
+  project_path: string;
 
-	/** Git branch name (null if detached HEAD or not in git repo) */
-	git_branch: string | null;
+  /** Git branch name (null if detached HEAD or not in git repo) */
+  git_branch: string | null;
 
-	/** Session start timestamp in milliseconds (Unix epoch) */
-	started_at: number;
+  /** Session start timestamp in milliseconds (Unix epoch) */
+  started_at: number;
 
-	/** Session end timestamp in milliseconds (null if still active) */
-	ended_at: number | null;
+  /** Session end timestamp in milliseconds (null if still active) */
+  ended_at: number | null;
 
-	/** Total session duration in milliseconds (null if still active) */
-	duration_ms: number | null;
+  /** Total session duration in milliseconds (null if still active) */
+  duration_ms: number | null;
 
-	/** Total message count (user + assistant + tool messages) */
-	message_count: number;
+  /** Total message count (user + assistant + tool messages) */
+  message_count: number;
 
-	/** User message count only */
-	user_message_count: number;
+  /** User message count only */
+  user_message_count: number;
 
-	/** Total tool invocation count */
-	tool_use_count: number;
+  /** Total tool invocation count */
+  tool_use_count: number;
 
-	/** Claude model version (e.g., "claude-sonnet-4-5", null if unknown) */
-	claude_version: string | null;
+  /** Claude model version (e.g., "claude-sonnet-4-5", null if unknown) */
+  claude_version: string | null;
 
-	/**
-	 * Top 3 most used tools in this session
-	 * @remarks Frontend-only field for Card View badges (computed from tool_uses)
-	 * @example ["Read", "Edit", "Bash"]
-	 */
-	top_tools?: ToolName[];
+  /**
+   * Top 3 most used tools in this session
+   * @remarks Frontend-only field for Card View badges (computed from tool_uses)
+   * @example ["Read", "Edit", "Bash"]
+   */
+  top_tools?: ToolName[];
 }
 
 /**
@@ -77,38 +77,38 @@ export interface SessionSummary {
  * @see SessionSummary for lightweight list views
  */
 export interface Session {
-	/** Unique session ID (UUID format) */
-	id: string;
+  /** Unique session ID (UUID format) */
+  id: string;
 
-	/** Project display name */
-	project_name: string;
+  /** Project display name */
+  project_name: string;
 
-	/** Absolute path to project directory */
-	project_path: string;
+  /** Absolute path to project directory */
+  project_path: string;
 
-	/** Git branch name (null if not available) */
-	git_branch: string | null;
+  /** Git branch name (null if not available) */
+  git_branch: string | null;
 
-	/** Session start timestamp in milliseconds */
-	started_at: number;
+  /** Session start timestamp in milliseconds */
+  started_at: number;
 
-	/** Session end timestamp in milliseconds (null if active) */
-	ended_at: number | null;
+  /** Session end timestamp in milliseconds (null if active) */
+  ended_at: number | null;
 
-	/** Total duration in milliseconds (null if active) */
-	duration_ms: number | null;
+  /** Total duration in milliseconds (null if active) */
+  duration_ms: number | null;
 
-	/** Claude model version (null if unknown) */
-	claude_version: string | null;
+  /** Claude model version (null if unknown) */
+  claude_version: string | null;
 
-	/** Array of messages in chronological order (content truncated to 200 chars) */
-	messages: Message[];
+  /** Array of messages in chronological order (content truncated to 200 chars) */
+  messages: Message[];
 
-	/** Array of tool invocations with execution details */
-	tool_uses: ToolUse[];
+  /** Array of tool invocations with execution details */
+  tool_uses: ToolUse[];
 
-	/** List of file paths that were modified during this session */
-	file_changes: string[];
+  /** List of file paths that were modified during this session */
+  file_changes: string[];
 }
 
 /**
@@ -116,20 +116,20 @@ export interface Session {
  * Matches: SessionRecord in session.rs
  */
 export interface SessionRecord {
-	id: string;
-	project_path: string;
-	project_name: string;
-	git_branch: string | null;
-	started_at: number;
-	ended_at: number | null;
-	duration_ms: number | null;
-	message_count: number;
-	user_message_count: number;
-	tool_use_count: number;
-	claude_version: string | null;
-	file_size_bytes: number;
-	jsonl_path: string;
-	last_indexed_at: number | null;
+  id: string;
+  project_path: string;
+  project_name: string;
+  git_branch: string | null;
+  started_at: number;
+  ended_at: number | null;
+  duration_ms: number | null;
+  message_count: number;
+  user_message_count: number;
+  tool_use_count: number;
+  claude_version: string | null;
+  file_size_bytes: number;
+  jsonl_path: string;
+  last_indexed_at: number | null;
 }
 
 /**
@@ -156,38 +156,38 @@ export interface SessionRecord {
  * ```
  */
 export interface SessionQuery {
-	/** Number of sessions per page (1-100, automatically clamped) */
-	limit: number;
+  /** Number of sessions per page (1-100, automatically clamped) */
+  limit: number;
 
-	/**
-	 * Pagination cursor from previous response (null for first page)
-	 * @format "started_at:id"
-	 */
-	cursor?: string | null;
+  /**
+   * Pagination cursor from previous response (null for first page)
+   * @format "started_at:id"
+   */
+  cursor?: string | null;
 
-	/** Filter by project name (exact match) */
-	project?: string | null;
+  /** Filter by project name (exact match) */
+  project?: string | null;
 
-	/** Filter by git branch name (exact match) */
-	branch?: string | null;
+  /** Filter by git branch name (exact match) */
+  branch?: string | null;
 
-	/**
-	 * Filter by date range (inclusive)
-	 * @format [start_ms, end_ms]
-	 */
-	date_range?: [number, number] | null;
+  /**
+   * Filter by date range (inclusive)
+   * @format [start_ms, end_ms]
+   */
+  date_range?: [number, number] | null;
 
-	/**
-	 * Sort field
-	 * @default "date"
-	 */
-	sort_by?: 'date' | 'duration' | 'message_count' | null;
+  /**
+   * Sort field
+   * @default "date"
+   */
+  sort_by?: "date" | "duration" | "message_count" | null;
 
-	/**
-	 * Sort direction
-	 * @default "desc"
-	 */
-	sort_order?: 'asc' | 'desc' | null;
+  /**
+   * Sort direction
+   * @default "desc"
+   */
+  sort_order?: "asc" | "desc" | null;
 }
 
 /**
@@ -202,23 +202,23 @@ export interface SessionQuery {
  * @see SessionQuery for query parameters
  */
 export interface SessionList {
-	/** Array of session summaries (up to `limit` items) */
-	sessions: SessionSummary[];
+  /** Array of session summaries (up to `limit` items) */
+  sessions: SessionSummary[];
 
-	/**
-	 * Cursor for next page (null if no more results)
-	 * @format "started_at:id"
-	 */
-	next_cursor: string | null;
+  /**
+   * Cursor for next page (null if no more results)
+   * @format "started_at:id"
+   */
+  next_cursor: string | null;
 
-	/**
-	 * Total number of matching sessions
-	 * @remarks Only accurate on first page (cursor = null), returns -1 on subsequent pages
-	 */
-	total_count: number;
+  /**
+   * Total number of matching sessions
+   * @remarks Only accurate on first page (cursor = null), returns -1 on subsequent pages
+   */
+  total_count: number;
 
-	/** Whether more results are available (true if next_cursor is not null) */
-	has_more: boolean;
+  /** Whether more results are available (true if next_cursor is not null) */
+  has_more: boolean;
 }
 
 // ============================================================================
@@ -234,35 +234,35 @@ export interface SessionList {
  * For full content, use `get_session_full` to retrieve raw JSONL.
  */
 export interface Message {
-	/** Unique message ID (UUID format) */
-	id: string;
+  /** Unique message ID (UUID format) */
+  id: string;
 
-	/** Parent session ID */
-	session_id: string;
+  /** Parent session ID */
+  session_id: string;
 
-	/** Parent message ID (null for root messages) */
-	parent_id: string | null;
+  /** Parent message ID (null for root messages) */
+  parent_id: string | null;
 
-	/**
-	 * Message type
-	 * @remarks "user" | "assistant" | "tool_use" | "progress"
-	 */
-	type: string;
+  /**
+   * Message type
+   * @remarks "user" | "assistant" | "tool_use" | "progress"
+   */
+  type: string;
 
-	/** Message timestamp in milliseconds */
-	timestamp: number;
+  /** Message timestamp in milliseconds */
+  timestamp: number;
 
-	/**
-	 * Message content (truncated to 200 characters)
-	 * @remarks null for tool-use messages
-	 */
-	content: string | null;
+  /**
+   * Message content (truncated to 200 characters)
+   * @remarks null for tool-use messages
+   */
+  content: string | null;
 
-	/**
-	 * Tool name for tool-use messages
-	 * @remarks null for user/assistant messages
-	 */
-	tool_name: string | null;
+  /**
+   * Tool name for tool-use messages
+   * @remarks null for user/assistant messages
+   */
+  tool_name: string | null;
 }
 
 /**
@@ -273,35 +273,35 @@ export interface Message {
  * and success status. Used for analytics and debugging.
  */
 export interface ToolUse {
-	/** Auto-increment ID (primary key) */
-	id: number;
+  /** Auto-increment ID (primary key) */
+  id: number;
 
-	/** Parent session ID */
-	session_id: string;
+  /** Parent session ID */
+  session_id: string;
 
-	/** Tool name (e.g., "Read", "Edit", "Bash") */
-	tool_name: string;
+  /** Tool name (e.g., "Read", "Edit", "Bash") */
+  tool_name: string;
 
-	/** Tool invocation timestamp in milliseconds */
-	timestamp: number;
+  /** Tool invocation timestamp in milliseconds */
+  timestamp: number;
 
-	/**
-	 * Tool execution duration in milliseconds
-	 * @remarks null if duration not recorded
-	 */
-	duration_ms: number | null;
+  /**
+   * Tool execution duration in milliseconds
+   * @remarks null if duration not recorded
+   */
+  duration_ms: number | null;
 
-	/**
-	 * Tool input preview (truncated to 200 characters)
-	 * @remarks null if input not available
-	 */
-	input_preview: string | null;
+  /**
+   * Tool input preview (truncated to 200 characters)
+   * @remarks null if input not available
+   */
+  input_preview: string | null;
 
-	/**
-	 * Whether tool execution succeeded
-	 * @remarks null if status unknown
-	 */
-	success: boolean | null;
+  /**
+   * Whether tool execution succeeded
+   * @remarks null if status unknown
+   */
+  success: boolean | null;
 }
 
 /**
@@ -309,11 +309,11 @@ export interface ToolUse {
  * Matches: HistoryEntry in message.rs
  */
 export interface HistoryEntry {
-	id: number;
-	display: string;
-	project: string | null;
-	session_id: string | null;
-	timestamp: number;
+  id: number;
+  display: string;
+  project: string | null;
+  session_id: string | null;
+  timestamp: number;
 }
 
 // ============================================================================
@@ -340,29 +340,29 @@ export interface HistoryEntry {
  * ```
  */
 export interface Analytics {
-	/** Total number of sessions */
-	total_sessions: number;
+  /** Total number of sessions */
+  total_sessions: number;
 
-	/** Total time spent across all sessions (milliseconds) */
-	total_duration_ms: number;
+  /** Total time spent across all sessions (milliseconds) */
+  total_duration_ms: number;
 
-	/** Total message count (all types) */
-	total_messages: number;
+  /** Total message count (all types) */
+  total_messages: number;
 
-	/** Total tool invocation count */
-	total_tool_uses: number;
+  /** Total tool invocation count */
+  total_tool_uses: number;
 
-	/** Average session duration (milliseconds) */
-	avg_session_duration_ms: number;
+  /** Average session duration (milliseconds) */
+  avg_session_duration_ms: number;
 
-	/** Statistics grouped by project name */
-	by_project: Record<string, ProjectStats>;
+  /** Statistics grouped by project name */
+  by_project: Record<string, ProjectStats>;
 
-	/** Statistics grouped by tool name */
-	by_tool: Record<string, ToolStats>;
+  /** Statistics grouped by tool name */
+  by_tool: Record<string, ToolStats>;
 
-	/** Daily statistics in chronological order */
-	by_date: DailyStats[];
+  /** Daily statistics in chronological order */
+  by_date: DailyStats[];
 }
 
 /**
@@ -373,21 +373,21 @@ export interface Analytics {
  * Date format is ISO 8601 (YYYY-MM-DD) for consistency.
  */
 export interface DailyStats {
-	/**
-	 * Date string in ISO 8601 format
-	 * @format "YYYY-MM-DD"
-	 * @example "2026-02-07"
-	 */
-	date: string;
+  /**
+   * Date string in ISO 8601 format
+   * @format "YYYY-MM-DD"
+   * @example "2026-02-07"
+   */
+  date: string;
 
-	/** Number of sessions on this date */
-	session_count: number;
+  /** Number of sessions on this date */
+  session_count: number;
 
-	/** Total time spent on this date (milliseconds) */
-	total_duration_ms: number;
+  /** Total time spent on this date (milliseconds) */
+  total_duration_ms: number;
 
-	/** Total messages sent on this date */
-	message_count: number;
+  /** Total messages sent on this date */
+  message_count: number;
 }
 
 /**
@@ -398,22 +398,22 @@ export interface DailyStats {
  * Success rate indicates reliability (1.0 = always succeeds, 0.0 = always fails).
  */
 export interface ToolStats {
-	/** Tool name (e.g., "Read", "Edit", "Bash") */
-	tool_name: string;
+  /** Tool name (e.g., "Read", "Edit", "Bash") */
+  tool_name: string;
 
-	/** Total number of times this tool was invoked */
-	use_count: number;
+  /** Total number of times this tool was invoked */
+  use_count: number;
 
-	/** Average execution duration (milliseconds) */
-	avg_duration_ms: number;
+  /** Average execution duration (milliseconds) */
+  avg_duration_ms: number;
 
-	/**
-	 * Success rate (0.0 to 1.0)
-	 * @minimum 0.0
-	 * @maximum 1.0
-	 * @example 0.95 means 95% of invocations succeeded
-	 */
-	success_rate: number;
+  /**
+   * Success rate (0.0 to 1.0)
+   * @minimum 0.0
+   * @maximum 1.0
+   * @example 0.95 means 95% of invocations succeeded
+   */
+  success_rate: number;
 }
 
 /**
@@ -424,17 +424,17 @@ export interface ToolStats {
  * Used for project-level dashboards and trending analysis.
  */
 export interface ProjectStats {
-	/** Project name */
-	project_name: string;
+  /** Project name */
+  project_name: string;
 
-	/** Number of sessions in this project */
-	session_count: number;
+  /** Number of sessions in this project */
+  session_count: number;
 
-	/** Total time spent on this project (milliseconds) */
-	total_duration_ms: number;
+  /** Total time spent on this project (milliseconds) */
+  total_duration_ms: number;
 
-	/** Timestamp of most recent session (milliseconds) */
-	last_activity: number;
+  /** Timestamp of most recent session (milliseconds) */
+  last_activity: number;
 }
 
 /**
@@ -442,10 +442,10 @@ export interface ProjectStats {
  * Matches: SearchQuery in analytics.rs
  */
 export interface SearchQuery {
-	query: string;
-	limit?: number | null;
-	project?: string | null;
-	date_range?: [number, number] | null;
+  query: string;
+  limit?: number | null;
+  project?: string | null;
+  date_range?: [number, number] | null;
 }
 
 /**
@@ -469,39 +469,39 @@ export interface SearchQuery {
  * ```
  */
 export interface SearchResult {
-	/** Session ID for this result */
-	session_id: string;
+  /** Session ID for this result */
+  session_id: string;
 
-	/**
-	 * Result title (first line of content, max 100 chars)
-	 * @maxLength 100
-	 */
-	title: string;
+  /**
+   * Result title (first line of content, max 100 chars)
+   * @maxLength 100
+   */
+  title: string;
 
-	/**
-	 * Content snippet with HTML highlighting
-	 * @remarks Contains `<b>` tags around matched terms
-	 */
-	snippet: string;
+  /**
+   * Content snippet with HTML highlighting
+   * @remarks Contains `<b>` tags around matched terms
+   */
+  snippet: string;
 
-	/**
-	 * Array of match positions within snippet
-	 * @remarks Format: [[start, end], ...] - byte offsets for custom highlighting
-	 * @example [[0, 5], [23, 30]] means matches at bytes 0-5 and 23-30
-	 */
-	match_positions: Array<[number, number]>;
+  /**
+   * Array of match positions within snippet
+   * @remarks Format: [[start, end], ...] - byte offsets for custom highlighting
+   * @example [[0, 5], [23, 30]] means matches at bytes 0-5 and 23-30
+   */
+  match_positions: Array<[number, number]>;
 
-	/**
-	 * BM25 relevance score
-	 * @remarks Higher score = more relevant
-	 */
-	score: number;
+  /**
+   * BM25 relevance score
+   * @remarks Higher score = more relevant
+   */
+  score: number;
 
-	/** Project name for this session */
-	project_name: string;
+  /** Project name for this session */
+  project_name: string;
 
-	/** Session start timestamp in milliseconds */
-	timestamp: number;
+  /** Session start timestamp in milliseconds */
+  timestamp: number;
 }
 
 /**
@@ -509,9 +509,9 @@ export interface SearchResult {
  * Matches: SearchResults in analytics.rs
  */
 export interface SearchResults {
-	results: SearchResult[];
-	total_hits: number;
-	search_time_ms: number; // u64
+  results: SearchResult[];
+  total_hits: number;
+  search_time_ms: number; // u64
 }
 
 /**
@@ -519,11 +519,11 @@ export interface SearchResults {
  * Matches: IndexStats in analytics.rs
  */
 export interface IndexStats {
-	total_sessions: number;
-	indexed_sessions: number;
-	failed_sessions: number;
-	duration_ms: number; // u64
-	errors: string[];
+  total_sessions: number;
+  indexed_sessions: number;
+  failed_sessions: number;
+  duration_ms: number; // u64
+  errors: string[];
 }
 
 /**
@@ -537,23 +537,23 @@ export interface IndexStats {
  * @see IndexProgress for real-time indexing progress
  */
 export interface IndexStatus {
-	/** Whether an indexing operation is currently in progress */
-	is_indexing: boolean;
+  /** Whether an indexing operation is currently in progress */
+  is_indexing: boolean;
 
-	/**
-	 * Timestamp of last completed index operation (milliseconds)
-	 * @remarks null if never indexed
-	 */
-	last_indexed_at: number | null;
+  /**
+   * Timestamp of last completed index operation (milliseconds)
+   * @remarks null if never indexed
+   */
+  last_indexed_at: number | null;
 
-	/** Total number of sessions currently in index */
-	total_sessions: number;
+  /** Total number of sessions currently in index */
+  total_sessions: number;
 
-	/**
-	 * Total size of index data (bytes)
-	 * @remarks Tantivy index size on disk
-	 */
-	index_size_bytes: number;
+  /**
+   * Total size of index data (bytes)
+   * @remarks Tantivy index size on disk
+   */
+  index_size_bytes: number;
 }
 
 /**
@@ -561,10 +561,10 @@ export interface IndexStatus {
  * Matches: IndexProgress in analytics.rs
  */
 export interface IndexProgress {
-	total: number;
-	current: number;
-	percent: number; // u8 (0-100)
-	message: string;
+  total: number;
+  current: number;
+  percent: number; // u8 (0-100)
+  message: string;
 }
 
 // ============================================================================
@@ -575,34 +575,39 @@ export interface IndexProgress {
  * Filters for session list
  */
 export interface SessionFilters {
-	project?: string;
-	branch?: string;
-	dateFrom?: number;
-	dateTo?: number;
-	sortBy?: 'started_at' | 'duration_ms' | 'message_count';
-	sortOrder?: 'asc' | 'desc';
+  project?: string;
+  branch?: string;
+  dateFrom?: number;
+  dateTo?: number;
+  sortBy?: "started_at" | "duration_ms" | "message_count";
+  sortOrder?: "asc" | "desc";
 }
 
 /**
  * Message type enum for type safety
  */
-export type MessageType = 'user' | 'assistant' | 'tool-use' | 'progress' | 'system';
+export type MessageType =
+  | "user"
+  | "assistant"
+  | "tool-use"
+  | "progress"
+  | "system";
 
 /**
  * Tool name enum (common tools)
  */
 export type ToolName =
-	| 'Read'
-	| 'Write'
-	| 'Edit'
-	| 'Bash'
-	| 'Glob'
-	| 'Grep'
-	| 'Task'
-	| 'WebSearch'
-	| 'WebFetch'
-	| 'AskUserQuestion'
-	| string; // Allow custom tools
+  | "Read"
+  | "Write"
+  | "Edit"
+  | "Bash"
+  | "Glob"
+  | "Grep"
+  | "Task"
+  | "WebSearch"
+  | "WebFetch"
+  | "AskUserQuestion"
+  | string; // Allow custom tools
 
 // ============================================================================
 // Task & Plan Types (Phase 6 - for mock data only)
@@ -613,14 +618,14 @@ export type ToolName =
  * NOTE: These will be implemented in Phase 6
  */
 export interface Task {
-	id: string;
-	subject: string;
-	description: string;
-	status: 'pending' | 'in_progress' | 'completed';
-	owner: string | null;
-	blocked_by: string[];
-	created_at: number;
-	updated_at: number;
+  id: string;
+  subject: string;
+  description: string;
+  status: "pending" | "in_progress" | "completed";
+  owner: string | null;
+  blocked_by: string[];
+  created_at: number;
+  updated_at: number;
 }
 
 /**
@@ -628,11 +633,11 @@ export interface Task {
  * NOTE: These will be implemented in Phase 6
  */
 export interface Plan {
-	id: string;
-	title: string;
-	status: 'draft' | 'approved' | 'in_progress' | 'completed';
-	created_at: number;
-	updated_at: number;
-	content: string;
-	file_path: string;
+  id: string;
+  title: string;
+  status: "draft" | "approved" | "in_progress" | "completed";
+  created_at: number;
+  updated_at: number;
+  content: string;
+  file_path: string;
 }

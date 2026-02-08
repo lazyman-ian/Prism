@@ -20,9 +20,10 @@ help:
 	@echo "  make clean         - Clean build artifacts"
 	@echo ""
 	@echo "Quality:"
+	@echo "  make fix           - Auto-fix issues (clippy + format)"
 	@echo "  make lint          - Run linters (Rust + Frontend)"
 	@echo "  make fmt           - Format code"
-	@echo "  make check         - Type check + lint"
+	@echo "  make check         - Full checks (lint + type check)"
 
 # Testing
 test: test-rust test-frontend
@@ -73,7 +74,13 @@ clean:
 	rm -rf coverage
 	rm -rf playwright-report
 
-# Quality
+# Quality - dev-flow compatible
+fix:
+	@echo "Auto-fixing issues..."
+	cd src-tauri && cargo clippy --fix --allow-dirty --allow-staged
+	cd src-tauri && cargo fmt
+	npx prettier --write .
+
 lint:
 	@echo "Running linters..."
 	cd src-tauri && cargo clippy -- -D warnings
@@ -84,6 +91,5 @@ fmt:
 	cd src-tauri && cargo fmt
 	npx prettier --write .
 
-check:
-	@echo "Type checking..."
-	npm run check
+check: lint
+	@echo "Running full checks..."

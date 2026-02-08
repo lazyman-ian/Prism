@@ -5,9 +5,8 @@
 	import type { Session } from '$lib/types/backend';
 	import MessageTimeline from '$lib/components/sessions/MessageTimeline.svelte';
 	import SessionMetadata from '$lib/components/sessions/SessionMetadata.svelte';
-	import { Icon, iconPaths } from '$lib/components/icons';
+	import { Icon } from '$lib/components/icons';
 	import { getUserFriendlyError } from '$lib/utils/errors';
-	import { mockSessions } from '$lib/mocks/sessions';
 	import { isTauri } from '$lib/utils/tauri';
 
 	const sessionId = $derived($page.params.id);
@@ -26,19 +25,15 @@
 		loading = true;
 		error = null;
 
+		if (!isInTauri) {
+			error = 'Session details are only available in Tauri mode. Run: cargo tauri dev';
+			loading = false;
+			return;
+		}
+
 		try {
-			if (isInTauri) {
-				const result = await invoke<Session>('get_session', { id: sessionId });
-				session = result;
-			} else {
-				console.info('Dev mode: Using mock session data');
-				await new Promise(resolve => setTimeout(resolve, 500));
-				const mockSession = mockSessions.find(s => s.id === sessionId);
-				if (!mockSession) {
-					throw new Error(`Session not found: ${sessionId}`);
-				}
-				session = mockSession;
-			}
+			const result = await invoke<Session>('get_session', { id: sessionId });
+			session = result;
 		} catch (err) {
 			error = getUserFriendlyError(err);
 			console.error('Failed to load session:', err);

@@ -6,7 +6,6 @@
 	import DialogTitle from '$lib/components/ui/dialog/dialog-title.svelte';
 	import DialogDescription from '$lib/components/ui/dialog/dialog-description.svelte';
 	import Badge from '$lib/components/ui/badge/badge.svelte';
-	import { Icon } from '$lib/components/icons';
 
 	let {
 		plan = $bindable(null),
@@ -41,7 +40,7 @@
 		let html = markdown;
 
 		// Code blocks
-		html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
+		html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, _lang, code) => {
 			return `<pre class="bg-muted rounded-md p-4 overflow-x-auto mb-4"><code class="text-sm">${escapeHTML(code.trim())}</code></pre>`;
 		});
 

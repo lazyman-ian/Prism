@@ -1,16 +1,80 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import KPICard from '$lib/components/dashboard/KPICard.svelte';
 	import RecentSessionsList from '$lib/components/dashboard/RecentSessionsList.svelte';
 	import ActivityHeatmap from '$lib/components/dashboard/ActivityHeatmap.svelte';
 	import LineChart from '$lib/components/analytics/LineChart.svelte';
-	import mockDashboardStats from '$lib/mocks/dashboard';
-	import mockAnalytics from '$lib/mocks/analytics';
+	import BarChart from '$lib/components/analytics/BarChart.svelte';
+	import RecentActivity from '$lib/components/dashboard/RecentActivity.svelte';
 	import { generateInsights } from '$lib/utils/insights';
+	import { getHistory } from '$lib/api/history';
+	import { getAnalytics } from '$lib/api/analytics';
+	import { getSessions } from '$lib/api/sessions';
+	import type { HistoryEntry } from '$lib/types/backend';
+	import type { Analytics } from '$lib/types/api';
 	import { TrendingUp, Zap, AlertCircle, Lightbulb } from '@lucide/svelte';
 
-	// Load dashboard data (using mock for now)
-	const stats = $state(mockDashboardStats);
-	const analytics = $state(mockAnalytics);
+	// Dashboard-specific stats type
+	interface DashboardStats {
+		totalSessions: number;
+		activeProjects: number;
+		todaySessionTime: number;
+		totalToolUses: number;
+		avgSessionDuration: number;
+		topTools: Array<{ name: string; count: number }>;
+		sessionsTrend: number;
+		durationTrend: number;
+		messagesTrend: number;
+		recentSessions: Array<{
+			id: string;
+			project: string;
+			duration: number;
+			timestamp: number;
+			status: 'completed' | 'active';
+		}>;
+		activityHeatmap: Array<{
+			date: string;
+			count: number;
+			level: 0 | 1 | 2 | 3 | 4;
+		}>;
+	}
+
+	const isTauri = typeof window !== 'undefined' && 'isTauri' in window && !!window.isTauri;
+
+	// Create empty analytics structure
+	function createEmptyAnalytics(): Analytics {
+		return {
+			total_sessions: 0,
+			total_duration_ms: 0,
+			total_messages: 0,
+			total_tool_uses: 0,
+			avg_session_duration_ms: 0,
+			by_project: {},
+			by_tool: {},
+			by_date: []
+		};
+	}
+
+	// Create empty dashboard stats
+	function createEmptyStats(): DashboardStats {
+		return {
+			totalSessions: 0,
+			activeProjects: 0,
+			todaySessionTime: 0,
+			totalToolUses: 0,
+			avgSessionDuration: 0,
+			topTools: [],
+			sessionsTrend: 0,
+			durationTrend: 0,
+			messagesTrend: 0,
+			recentSessions: [],
+			activityHeatmap: []
+		};
+	}
+
+	// Dashboard data - will be loaded from API
+	let stats = $state<DashboardStats>(createEmptyStats());
+	let analytics = $state<Analytics>(createEmptyAnalytics());
 
 	// Generate insights from analytics
 	const insights = $derived(generateInsights(analytics));
@@ -37,18 +101,211 @@
 		return todayData?.count ?? 0;
 	});
 
-	// Memoize sparkline data (generate once, not on every render)
-	const sparklines = $state({
-		totalSessions: Array.from({ length: 8 }, () => Math.floor(Math.random() * stats.totalSessions * 0.5) + stats.totalSessions * 0.5),
-		activeProjects: Array.from({ length: 8 }, () => Math.floor(Math.random() * stats.activeProjects * 0.5) + stats.activeProjects * 0.5),
-		todaySessions: Array.from({ length: 8 }, () => Math.floor(Math.random() * 2.5) + 2.5),
-		avgDuration: Array.from({ length: 8 }, () => Math.floor(Math.random() * 40) + 40)
+	// Generate sparkline data from analytics (last 8 days)
+	const sparklines = $derived.by(() => {
+		const byDate = analytics.by_date.slice(-8);
+		const projectCount = Object.keys(analytics.by_project).length;
+
+		return {
+			totalSessions: byDate.map(d => d.session_count),
+			activeProjects: byDate.map(() => projectCount),
+			todaySessions: byDate.map(d => d.session_count),
+			avgDuration: byDate.map(d => d.total_duration_ms > 0 ? Math.floor(d.total_duration_ms / d.session_count / 60000) : 0)
+		};
 	});
 
 	// Responsive heatmap days (per ui-designer's recommendation)
 	let windowWidth = $state(1440); // Default for SSR
 	const heatmapDays = $derived(windowWidth >= 1440 ? 90 : 30);
 	const filteredHeatmap = $derived(stats.activityHeatmap.slice(-heatmapDays));
+
+	// Recent Activity - Convert HistoryEntry to Activity format
+	type ActivityType = 'session' | 'task' | 'plan' | 'index' | 'error';
+
+	interface Activity {
+		id: number;
+		action: string;
+		target: string;
+		time: string;
+		type: ActivityType;
+	}
+
+	let recentActivities = $state<Activity[]>([]);
+
+	function formatRelativeTime(timestamp: number): string {
+		const now = Date.now();
+		const diff = now - timestamp;
+		const minutes = Math.floor(diff / 60000);
+
+		if (minutes < 1) return 'Just now';
+		if (minutes < 60) return `${minutes} min ago`;
+
+		const hours = Math.floor(minutes / 60);
+		if (hours < 24) return `${hours} hr ago`;
+
+		const days = Math.floor(hours / 24);
+		return `${days} day${days > 1 ? 's' : ''} ago`;
+	}
+
+	function convertHistoryToActivity(entries: HistoryEntry[]): Activity[] {
+		return entries.slice(0, 6).map(entry => {
+			// Parse display string to extract type
+			const display = entry.display.toLowerCase();
+			let type: ActivityType = 'session';
+			let action = entry.display;
+			let target = entry.project ?? 'Unknown project';
+
+			if (display.includes('session started') || display.includes('started session')) {
+				type = 'session';
+				action = 'Session started';
+			} else if (display.includes('session ended') || display.includes('ended session')) {
+				type = 'session';
+				action = 'Session ended';
+			} else if (display.includes('task')) {
+				type = 'task';
+			} else if (display.includes('plan')) {
+				type = 'plan';
+			} else if (display.includes('index')) {
+				type = 'index';
+			} else if (display.includes('error')) {
+				type = 'error';
+			}
+
+			return {
+				id: entry.id,
+				action,
+				target,
+				time: formatRelativeTime(entry.timestamp),
+				type
+			};
+		});
+	}
+
+	// Load analytics data and derive dashboard stats
+	async function loadAnalytics() {
+		if (!isTauri) {
+			return;
+		}
+
+		try {
+			// Get analytics for last 90 days
+			const ninetyDaysAgo = Date.now() - 90 * 24 * 60 * 60 * 1000;
+			const now = Date.now();
+
+			analytics = await getAnalytics([ninetyDaysAgo, now]);
+
+			// Derive dashboard stats from analytics
+			stats = {
+				totalSessions: analytics.total_sessions,
+				activeProjects: Object.keys(analytics.by_project).length,
+				todaySessionTime: analytics.by_date[analytics.by_date.length - 1]?.total_duration_ms || 0,
+				totalToolUses: analytics.total_tool_uses,
+				avgSessionDuration: analytics.avg_session_duration_ms,
+				topTools: Object.entries(analytics.by_tool)
+					.map(([name, stats]) => ({ name, count: stats.use_count }))
+					.sort((a, b) => b.count - a.count)
+					.slice(0, 10),
+				sessionsTrend: calculateTrend(analytics.by_date, 'session_count'),
+				durationTrend: calculateTrend(analytics.by_date, 'total_duration_ms'),
+				messagesTrend: calculateTrend(analytics.by_date, 'message_count'),
+				recentSessions: [],
+				activityHeatmap: analytics.by_date.map(d => ({
+					date: d.date,
+					count: d.session_count,
+					level: Math.min(4, Math.floor(d.session_count / 2)) as 0 | 1 | 2 | 3 | 4
+				}))
+			};
+		} catch (error) {
+			console.error('Failed to load analytics:', error);
+			// Keep empty stats on error
+		}
+	}
+
+	// Calculate trend percentage (compare last 7 days to previous 7 days)
+	function calculateTrend(byDate: typeof analytics.by_date, field: 'session_count' | 'total_duration_ms' | 'message_count'): number {
+		if (byDate.length < 14) return 0;
+
+		const last7 = byDate.slice(-7).reduce((sum, d) => sum + (d[field] || 0), 0);
+		const prev7 = byDate.slice(-14, -7).reduce((sum, d) => sum + (d[field] || 0), 0);
+
+		if (prev7 === 0) return 0;
+		return Math.round(((last7 - prev7) / prev7) * 100);
+	}
+
+	// Load recent sessions
+	async function loadRecentSessions() {
+		if (!isTauri) {
+			return;
+		}
+
+		try {
+			const result = await getSessions({
+				limit: 10,
+				sort_by: 'date',
+				sort_order: 'desc'
+			});
+
+			// Update stats.recentSessions
+			stats = {
+				...stats,
+				recentSessions: result.sessions.slice(0, 5).map(s => ({
+					id: s.id,
+					project: s.project_name,
+					duration: s.duration_ms || 0,
+					timestamp: s.started_at,
+					status: s.ended_at ? 'completed' as const : 'active' as const
+				}))
+			};
+		} catch (error) {
+			console.error('Failed to load recent sessions:', error);
+		}
+	}
+
+	// Load recent activity
+	async function loadRecentActivity() {
+		if (!isTauri) {
+			return;
+		}
+
+		try {
+			const history = await getHistory(20); // Get recent 20 entries
+			recentActivities = convertHistoryToActivity(history);
+		} catch (error) {
+			console.error('Failed to load recent activity:', error);
+			// Keep empty array on error
+		}
+	}
+
+	onMount(() => {
+		// Load all data on mount
+		loadAnalytics();
+		loadRecentSessions();
+		loadRecentActivity();
+
+		// Refresh data periodically
+		const activityInterval = setInterval(loadRecentActivity, 30000);
+		const sessionsInterval = setInterval(loadRecentSessions, 60000);
+
+		return () => {
+			clearInterval(activityInterval);
+			clearInterval(sessionsInterval);
+		};
+	});
+
+	// Daily Duration data (last 7 days) - convert ms to minutes
+	const dailyDurationData = $derived.by(() => {
+		const last7Days = analytics.by_date.slice(-7);
+		return last7Days.map(d => Math.floor(d.total_duration_ms / 60000)); // ms to minutes
+	});
+
+	const dailyDurationLabels = $derived.by(() => {
+		const last7Days = analytics.by_date.slice(-7);
+		return last7Days.map(d => {
+			const date = new Date(d.date);
+			const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+			return days[date.getDay()] || 'Mon';
+		});
+	});
 
 	// Update window width on client side
 	$effect(() => {
@@ -81,29 +338,37 @@
 		<KPICard
 			title="Total Sessions"
 			value={stats.totalSessions}
-			trend={stats.sessionsTrend}
-			trendLabel="+{Math.floor(stats.totalSessions * stats.sessionsTrend / 100)}"
+			icon="messageSquare"
+			change="+{Math.floor(stats.totalSessions * stats.sessionsTrend / 100)} ({stats.sessionsTrend}%)"
+			changeType="positive"
+			subtitle="from last week"
 			sparkline={sparklines.totalSessions}
 		/>
 		<KPICard
 			title="Active Projects"
 			value={stats.activeProjects}
-			trend={20}
-			trendLabel="+2"
+			icon="folderOpen"
+			change="+2"
+			changeType="positive"
+			subtitle="newly added"
 			sparkline={sparklines.activeProjects}
 		/>
 		<KPICard
 			title="Today's Sessions"
 			value={todaySessions}
-			trend={67}
-			trendLabel="+2"
+			icon="activity"
+			change="+2"
+			changeType="positive"
+			subtitle="since midnight"
 			sparkline={sparklines.todaySessions}
 		/>
 		<KPICard
 			title="Avg Session Duration"
 			value={formatDuration(stats.avgSessionDuration)}
-			trend={-11}
-			trendLabel="-10m"
+			icon="clock"
+			change="-10m"
+			changeType="negative"
+			subtitle="vs. last week"
 			sparkline={sparklines.avgDuration}
 		/>
 	</div>
@@ -155,9 +420,9 @@
 	</div>
 
 	<!-- Recent Activity Row -->
-	<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+	<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 		<!-- Activity Heatmap -->
-		<div class="rounded-lg border border-border bg-card p-6">
+		<div class="rounded-lg border border-border bg-card p-6 lg:col-span-2">
 			<div class="mb-4 flex items-center justify-between">
 				<h2 class="text-lg font-semibold">Activity Heatmap</h2>
 				<a href="/analytics" class="text-sm text-primary hover:underline">View full history →</a>
@@ -168,14 +433,23 @@
 			</div>
 		</div>
 
-		<!-- Recent Sessions -->
+		<!-- Recent Activity Timeline -->
 		<div class="rounded-lg border border-border bg-card p-6">
-			<div class="mb-4 flex items-center justify-between">
-				<h2 class="text-lg font-semibold">Recent Sessions</h2>
-				<a href="/sessions" class="text-sm text-primary hover:underline">View All →</a>
+			<div class="mb-3 flex items-center justify-between">
+				<h2 class="text-lg font-semibold">Recent Activity</h2>
+				<Zap class="h-4 w-4 text-muted-foreground" />
 			</div>
-			<RecentSessionsList sessions={stats.recentSessions} totalCount={stats.totalSessions} />
+			<RecentActivity activities={recentActivities} />
 		</div>
+	</div>
+
+	<!-- Recent Sessions Row -->
+	<div class="rounded-lg border border-border bg-card p-6">
+		<div class="mb-4 flex items-center justify-between">
+			<h2 class="text-lg font-semibold">Recent Sessions</h2>
+			<a href="/sessions" class="text-sm text-primary hover:underline">View All →</a>
+		</div>
+		<RecentSessionsList sessions={stats.recentSessions} totalCount={stats.totalSessions} />
 	</div>
 
 	<!-- Charts Row -->
@@ -200,14 +474,18 @@
 			</div>
 		</div>
 
-		<!-- Daily Duration Chart (Placeholder) -->
+		<!-- Daily Duration Chart -->
 		<div class="rounded-lg border border-border bg-card p-6">
-			<h2 class="mb-4 text-lg font-semibold">Daily Duration (30 days)</h2>
-			<div class="flex h-48 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-				Chart Placeholder
-				<br />
-				(LayerChart pending dependency resolution)
+			<div class="mb-4 flex items-center justify-between">
+				<h2 class="text-lg font-semibold">Daily Duration (Last 7 Days)</h2>
+				<div class="text-xs text-muted-foreground">Minutes</div>
 			</div>
+			<BarChart
+				data={dailyDurationData}
+				labels={dailyDurationLabels}
+				color="rgb(139, 92, 246)"
+				height={200}
+			/>
 		</div>
 	</div>
 </div>

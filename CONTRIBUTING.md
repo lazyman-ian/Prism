@@ -66,6 +66,7 @@ body (optional)
 ```
 
 **Types**:
+
 - `feat`: New feature
 - `fix`: Bug fix
 - `docs`: Documentation changes
@@ -74,6 +75,7 @@ body (optional)
 - `chore`: Build/tooling changes
 
 **Examples**:
+
 ```
 feat(search): add full-text search with Tantivy
 fix(indexer): prevent is_indexing flag stuck on lock failure

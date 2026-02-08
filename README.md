@@ -8,6 +8,7 @@ A unified workspace for managing AI coding assistant resources across multiple C
 ## Features
 
 ### Available Now (v0.1)
+
 - 📊 **Session Browser** - Browse and search Claude Code sessions
 - ✅ **Task Management** - Track and manage tasks across sessions
 - 📋 **Plan Viewer** - View and analyze implementation plans
@@ -17,6 +18,7 @@ A unified workspace for managing AI coding assistant resources across multiple C
 - 💡 **Insights** - Deep analysis of your coding patterns
 
 ### Coming Soon
+
 - 🎯 **Skill Manager** - Browse, edit, and create AI coding skills
 - 🔌 **Plugin Hub** - Manage plugins across AI tools
 - 🔄 **Multi-Tool Support** - Unified interface for Codex, Cursor, and more

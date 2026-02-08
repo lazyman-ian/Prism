@@ -27,16 +27,19 @@ For new contributors:
 ## 📖 By Role
 
 ### Frontend Developer
+
 - [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) - Design standards
 - [COMPONENTS.md](COMPONENTS.md) - Component usage
 - [WIREFRAMES.md](WIREFRAMES.md) - Page layouts
 - [API_CONTRACT.md](API_CONTRACT.md) - Backend APIs
 
 ### Backend Developer
+
 - [API_CONTRACT.md](API_CONTRACT.md) - API specifications
 - [GIT_GUIDE.md](GIT_GUIDE.md) - Git workflow
 
 ### All Contributors
+
 - [GIT_GUIDE.md](GIT_GUIDE.md) - Required reading for all contributors
 
 ## 🔗 Additional Resources

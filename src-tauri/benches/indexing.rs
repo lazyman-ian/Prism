@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion, BenchmarkId};
+use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
 use std::fs;
 use std::path::PathBuf;
 use tempfile::TempDir;
@@ -56,9 +56,9 @@ fn bench_full_indexing(c: &mut Criterion) {
 
                         black_box(sessions_dir);
                         drop(temp_dir); // Cleanup
-                    }
+                    },
                 );
-            }
+            },
         );
     }
 
@@ -93,7 +93,7 @@ fn bench_incremental_indexing(c: &mut Criterion) {
                 // Benchmark: Incremental index (should skip unchanged files)
                 black_box(sessions_dir);
                 drop(temp_dir);
-            }
+            },
         );
     });
 
