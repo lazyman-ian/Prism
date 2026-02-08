@@ -40,6 +40,14 @@ criterion = "0.5"
 rand = "0.8"
 
 
+[[bench]]
+name = "indexing"
+harness = false
+
+[[bench]]
+name = "search"
+harness = false
+
 [profile.release]
 strip = true
 lto = true
