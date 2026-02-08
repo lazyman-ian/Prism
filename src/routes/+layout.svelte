@@ -3,6 +3,8 @@
 	import Titlebar from '$lib/components/layout/Titlebar.svelte';
 	import Sidebar from '$lib/components/layout/Sidebar.svelte';
 	import StatusBar from '$lib/components/layout/StatusBar.svelte';
+	import CommandPalette from '$lib/components/layout/CommandPalette.svelte';
+	import KeyboardShortcuts from '$lib/components/layout/KeyboardShortcuts.svelte';
 
 	let { children } = $props();
 </script>
@@ -16,4 +18,6 @@
 		</main>
 	</div>
 	<StatusBar />
+	<CommandPalette />
+	<KeyboardShortcuts />
 </div>
