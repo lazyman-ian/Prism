@@ -7,10 +7,17 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+/dist
+*.tsbuildinfo
 
 # OS
 .DS_Store
 Thumbs.db
+*.swp
+*.swo
+*~
+.AppleDouble
+.LSOverride
 
 # Env
 .env
@@ -22,6 +29,13 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
+# Testing
+playwright-report/
+test-results/
+coverage/
+*.test.js.snap
+.nyc_output/
+
 # Tauri
 src-tauri/target
 src-tauri/gen
@@ -30,6 +44,8 @@ src-tauri/WixTools
 # Rust
 Cargo.lock
 *.pdb
+**/*.rs.bk
+*.profraw
 
 # IDE
 .vscode/*
@@ -53,3 +69,14 @@ docs/BUSINESS_LOGIC.md
 docs/USER_STORIES.md
 docs/UIUX_ACCEPTANCE_CRITERIA.md
 docs/TEST_STRATEGY.md
+
+# Temporary and auxiliary documentation
+FEATURES_DEMO.md
+.gitignore.md
+*_DEMO.md
+*_GUIDE.md
+docs/GIT_GUIDE.md
+docs/WIREFRAMES.md
+docs/INTERACTIONS.md
+docs/COMPONENTS.md
+docs/DESIGN_SYSTEM.md
