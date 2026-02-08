@@ -64,12 +64,12 @@ export function createFocusTrap(element: HTMLElement): () => void {
 		const lastElement = focusableElements[focusableElements.length - 1];
 
 		// Shift+Tab on first element -> go to last
-		if (e.shiftKey && document.activeElement === firstElement) {
+		if (e.shiftKey && document.activeElement === firstElement && lastElement) {
 			e.preventDefault();
 			lastElement.focus();
 		}
 		// Tab on last element -> go to first
-		else if (!e.shiftKey && document.activeElement === lastElement) {
+		else if (!e.shiftKey && document.activeElement === lastElement && firstElement) {
 			e.preventDefault();
 			firstElement.focus();
 		}
