@@ -12,15 +12,11 @@ use models::{SearchQuery, SessionQuery};
 
 #[test]
 fn test_full_index_real_data() {
-    // Clean up any previous test data
-    let data_dir = utils::paths::app_data_dir().unwrap();
-    let db_path = data_dir.join("index.db");
-    let search_dir = data_dir.join("search_index");
-    let _ = std::fs::remove_file(&db_path);
-    let _ = std::fs::remove_dir_all(&search_dir);
+    let tmp = tempfile::tempdir().unwrap();
+    let data_dir = tmp.path().to_path_buf();
 
     let start = Instant::now();
-    let indexer = Indexer::new().unwrap();
+    let indexer = Indexer::with_data_dir(&data_dir).unwrap();
     let stats = indexer.index_all_sessions(None).unwrap();
     let duration = start.elapsed();
 
@@ -116,7 +112,14 @@ fn test_full_index_real_data() {
 
 #[test]
 fn test_index_status() {
-    let indexer = Indexer::new().unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let data_dir = tmp.path().to_path_buf();
+
+    let indexer = Indexer::with_data_dir(&data_dir).unwrap();
+
+    // Index first so we have data
+    let _ = indexer.index_all_sessions(None).unwrap();
+
     let total_sessions = indexer.store.get_session_count().unwrap();
     let index_size = indexer.store.get_index_size_bytes().unwrap();
     println!(

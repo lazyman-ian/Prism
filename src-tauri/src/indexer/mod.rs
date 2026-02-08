@@ -4,7 +4,7 @@ pub mod search_index;
 pub mod sqlite_store;
 
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use log::info;
@@ -26,6 +26,17 @@ impl Indexer {
     pub fn new() -> Result<Self, AppError> {
         let db_path = paths::sqlite_db_path()?;
         let search_dir = paths::tantivy_index_dir()?;
+
+        let store = SqliteStore::open(&db_path)?;
+        let search = SearchIndex::open(&search_dir)?;
+
+        Ok(Indexer { store, search })
+    }
+
+    pub fn with_data_dir(data_dir: &PathBuf) -> Result<Self, AppError> {
+        let db_path = data_dir.join("index.db");
+        let search_dir = data_dir.join("search_index");
+        std::fs::create_dir_all(&search_dir)?;
 
         let store = SqliteStore::open(&db_path)?;
         let search = SearchIndex::open(&search_dir)?;
