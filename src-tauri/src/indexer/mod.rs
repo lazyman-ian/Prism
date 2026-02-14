@@ -4,7 +4,7 @@ pub mod search_index;
 pub mod sqlite_store;
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::Instant;
 
 use log::info;
@@ -33,7 +33,8 @@ impl Indexer {
         Ok(Indexer { store, search })
     }
 
-    pub fn with_data_dir(data_dir: &PathBuf) -> Result<Self, AppError> {
+    #[allow(dead_code)]
+    pub fn with_data_dir(data_dir: &Path) -> Result<Self, AppError> {
         let db_path = data_dir.join("index.db");
         let search_dir = data_dir.join("search_index");
         std::fs::create_dir_all(&search_dir)?;

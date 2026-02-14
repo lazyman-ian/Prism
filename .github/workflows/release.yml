@@ -54,6 +54,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ needs.create-release.outputs.upload_url }}
-          asset_path: ./src-tauri/target/release/bundle/dmg/claude-session-manager.dmg
-          asset_name: claude-session-manager-macos.dmg
+          asset_path: ./src-tauri/target/release/bundle/dmg/prism.dmg
+          asset_name: prism-macos.dmg
           asset_content_type: application/octet-stream

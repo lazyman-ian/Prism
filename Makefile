@@ -2,7 +2,7 @@
 
 # Default target
 help:
-	@echo "AI Dev Studio - Development Commands"
+	@echo "Prism - Development Commands"
 	@echo ""
 	@echo "Testing:"
 	@echo "  make test          - Run all tests (Rust + Frontend)"

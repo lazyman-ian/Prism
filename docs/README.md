@@ -1,6 +1,6 @@
 # Documentation
 
-Technical documentation for AI Dev Studio.
+Technical documentation for Prism.
 
 ## 📚 Available Documentation
 

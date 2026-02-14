@@ -1,7 +1,7 @@
 [package]
-name = "ai-dev-studio"
+name = "prism"
 version = "0.1.0"
-description = "AI Dev Studio - Unified workspace for AI coding assistants"
+description = "Prism - Unified workspace for AI coding assistants"
 authors = ["lazyman"]
 license = ""
 repository = ""

@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "AI Dev Studio",
+  "productName": "Prism",
   "version": "0.1.0",
-  "identifier": "com.lazyman.ai-dev-studio",
+  "identifier": "com.lazyman.prism",
   "build": {
     "frontendDist": "../build",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "AI Dev Studio",
+        "title": "Prism",
         "width": 1200,
         "height": 800,
         "resizable": true,

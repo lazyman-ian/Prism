@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-AI Dev Studio — a unified workspace for managing AI coding assistant resources (sessions, skills, plugins) across multiple CLI tools.
+Prism — a unified workspace for managing AI coding assistant resources (sessions, skills, plugins) across multiple CLI tools.
 
-**Current Focus**: Claude Code sessions, tasks, and plans. Reads `~/.claude/` directory (read-only) and maintains its own index at `~/.ai-dev-studio/`.
+**Current Focus**: Claude Code sessions, tasks, and plans. Reads `~/.claude/` directory (read-only) and maintains its own index at `~/.prism/`.
 
 **Roadmap**: Skills management, plugin hub, and multi-tool support (Codex, Cursor, etc.)
 
@@ -14,20 +14,20 @@ AI Dev Studio — a unified workspace for managing AI coding assistant resources
 
 ## Commands
 
-| Action                | Command                                                                      |
-| --------------------- | ---------------------------------------------------------------------------- |
-| Dev                   | `cargo tauri dev` or `make dev`                                              |
-| Build                 | `cargo tauri build` or `make build`                                          |
-| Test all              | `make test`                                                                  |
-| Test Rust only        | `cd src-tauri && cargo test --all-features`                                  |
-| Test single Rust test | `cd src-tauri && cargo test test_name`                                       |
-| Test frontend         | `npm test -- --run`                                                          |
-| Lint                  | `make lint` (clippy + svelte-check)                                          |
-| Format                | `make fmt` (cargo fmt + prettier)                                            |
-| Type check            | `npm run check`                                                              |
-| Bench                 | `cd src-tauri && cargo bench`                                                |
-| Check DB data         | `sqlite3 ~/.ai-dev-studio/index.db "SELECT COUNT(*) FROM sessions"`          |
-| Check indexed files   | `sqlite3 ~/.ai-dev-studio/index.db "SELECT path FROM file_metadata LIMIT 5"` |
+| Action                | Command                                                              |
+| --------------------- | -------------------------------------------------------------------- |
+| Dev                   | `cargo tauri dev` or `make dev`                                      |
+| Build                 | `cargo tauri build` or `make build`                                  |
+| Test all              | `make test`                                                          |
+| Test Rust only        | `make test-rust` (avoids shell alias issues with `cd`)               |
+| Test single Rust test | `cd src-tauri && cargo test test_name`                               |
+| Test frontend         | `npm test -- --run`                                                  |
+| Lint                  | `make lint` (clippy + svelte-check)                                  |
+| Format                | `make fmt` (cargo fmt + prettier)                                    |
+| Type check            | `npm run check`                                                      |
+| Bench                 | `cd src-tauri && cargo bench`                                        |
+| Check DB data         | `sqlite3 ~/.prism/index.db "SELECT COUNT(*) FROM sessions"`          |
+| Check indexed files   | `sqlite3 ~/.prism/index.db "SELECT path FROM file_metadata LIMIT 5"` |
 
 ## Architecture
 
@@ -58,7 +58,7 @@ Frontend (Svelte 5)  →  invoke()  →  Tauri Commands  →  Rust Backend  → 
 **Paths** (`utils/paths.rs`):
 
 - Source: `~/.claude/projects/` (session JSONL files)
-- App data: `~/.ai-dev-studio/` (index.db + search_index/)
+- App data: `~/.prism/` (index.db + search_index/)
 - `extract_project_name()`: dir name like `-Users-lazyman-work-foo` → `foo`
 
 ### Frontend (`src/`)
@@ -97,6 +97,7 @@ if (isTauri) {
 - Error type: `AppError` (thiserror) → converts to `String` for Tauri
 - Lock ordering: acquire `Indexer` lock before setting `IndexState.is_indexing`
 - All commands registered in `lib.rs` invoke_handler
+- **Test isolation**: Use `Indexer::with_data_dir(&tempdir)` in tests, never `Indexer::new()` (which uses shared `~/.prism/`). Integration tests run in parallel and will corrupt shared state.
 
 ### Tailwind CSS v4
 
@@ -104,6 +105,20 @@ if (isTauri) {
 - PostCSS plugin: `@tailwindcss/postcss` (not `tailwindcss` or `@tailwindcss/vite`)
 - Custom colors: `@theme inline {}` maps CSS vars to Tailwind names
 - Global `@apply`: must be inside `@layer base {}`
+
+### Brand Colors (Prism Design Language)
+
+4 brand colors defined in `src/app.css` `@theme inline {}`. Use these instead of generic Tailwind colors:
+
+| Role             | Tailwind class  | RGB (for canvas/charts) | Usage                                |
+| ---------------- | --------------- | ----------------------- | ------------------------------------ |
+| Sessions/Primary | `prism-purple`  | `rgb(145,119,199)`      | Session indicators, sidebar active   |
+| Info/Tasks       | `prism-blue`    | `rgb(71,150,227)`       | Task status, chart defaults          |
+| Success/Active   | `prism-emerald` | `rgb(16,163,127)`       | Active dots, success states, heatmap |
+| Warning/Plans    | `prism-peach`   | `rgb(222,115,86)`       | Plans, warnings, insights            |
+| Error            | `destructive`   | —                       | Keep as-is                           |
+
+Usage patterns: `text-prism-purple`, `bg-prism-emerald/10`, `border-prism-blue/30`. For KPICard `iconColor` prop, use static `Record<PrismColor, string>` map (Tailwind can't resolve dynamic class construction).
 
 ### Frontend Development
 
@@ -116,6 +131,8 @@ if (isTauri) {
 - **`sd` command escapes `!!`**: Use `perl -pi -e` for replacements with `!!` to avoid `\!\!` escape issues
 - **TypeScript field names**: ToolStats uses `use_count` not `count`; SessionSummary uses `started_at` not `created_at`
 - **Hardcoded mocks**: Check for hardcoded fallback values (e.g., `total_sessions: 234`) when Tauri detection fails
+- **Vitest crash**: `@sveltejs/vite-plugin-svelte` hot-update.js has a pre-existing TypeError. Use `npm run check` (svelte-check) for frontend verification, not `npm test`
+- **Bulk color edits**: When replacing colors across Svelte files, use `replace_all: true` for simple text replacements. Tab indentation in `.svelte` files requires exact matching.
 
 ## Key Decisions
 

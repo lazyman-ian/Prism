@@ -19,9 +19,26 @@ pub fn claude_history_path() -> Result<PathBuf, AppError> {
 pub fn app_data_dir() -> Result<PathBuf, AppError> {
     let home =
         dirs::home_dir().ok_or_else(|| AppError::Path("Cannot determine home directory".into()))?;
-    let dir = home.join(".ai-dev-studio");
-    std::fs::create_dir_all(&dir)?;
-    Ok(dir)
+    let new_dir = home.join(".prism");
+    let old_dir = home.join(".ai-dev-studio");
+
+    // Migrate old directory if it exists
+    if old_dir.exists() && !new_dir.exists() {
+        match std::fs::rename(&old_dir, &new_dir) {
+            Ok(()) => log::info!("Migrated app data from {:?} to {:?}", old_dir, new_dir),
+            Err(e) => {
+                // If rename failed but new_dir now exists, another thread completed migration
+                if !new_dir.exists() {
+                    return Err(AppError::Path(format!("Migration failed: {}", e)));
+                }
+                // Safe to continue, migration succeeded elsewhere
+                log::info!("App data already migrated to {:?}", new_dir);
+            }
+        }
+    }
+
+    std::fs::create_dir_all(&new_dir)?;
+    Ok(new_dir)
 }
 
 pub fn sqlite_db_path() -> Result<PathBuf, AppError> {

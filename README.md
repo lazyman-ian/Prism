@@ -1,4 +1,4 @@
-# AI Dev Studio
+# Prism
 
 A unified workspace for managing AI coding assistant resources across multiple CLI tools. Browse sessions, manage skills and plugins, and analyze your AI-assisted development workflow.
 

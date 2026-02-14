@@ -1,4 +1,4 @@
-# Contributing to AI Dev Studio
+# Contributing to Prism
 
 Thank you for your interest in contributing! This document provides guidelines for contributing to the project.
 
@@ -9,7 +9,7 @@ Please read and follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/AI-DEV-Studio.git`
+2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/prism.git`
 3. Create a feature branch: `git checkout -b feature/your-feature-name`
 4. Make your changes
 5. Run tests: `make test`

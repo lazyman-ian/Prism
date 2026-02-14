@@ -1,0 +1,25 @@
+{
+  "platform": "web",
+  "commands": {
+    "fix": "make fix",
+    "check": "make check"
+  },
+  "scopes": [
+    "analytics",
+    "dashboard",
+    "sessions",
+    "tasks",
+    "plans",
+    "search",
+    "layout",
+    "ui",
+    "indexer",
+    "commands",
+    "models",
+    "utils",
+    "watcher"
+  ],
+  "memory": {
+    "tier": 3
+  }
+}

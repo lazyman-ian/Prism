@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial release of AI Dev Studio
+- Initial release of Prism
 - Session browser with full-text search (Claude Code support)
 - Task management system
 - Plan viewer
@@ -37,4 +37,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade Instructions
 
-For upgrade instructions between versions, see the respective release notes in the [Releases](https://github.com/lazyman-ian/AI-DEV-Studio/releases) page.
+For upgrade instructions between versions, see the respective release notes in the [Releases](https://github.com/lazyman-ian/prism/releases) page.
