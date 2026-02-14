@@ -274,6 +274,10 @@ mod tests {
             file_size_bytes: 1024,
             jsonl_path: "/tmp/test.jsonl".to_string(),
             last_indexed_at: None,
+            total_input_tokens: None,
+            total_output_tokens: None,
+            total_cost_usd: None,
+            efficiency_score: None,
         }
     }
 

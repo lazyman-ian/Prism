@@ -2,9 +2,12 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { invoke } from '@tauri-apps/api/core';
-	import type { Session } from '$lib/types/backend';
+	import type { Session, TokenUsage } from '$lib/types/backend';
 	import MessageTimeline from '$lib/components/sessions/MessageTimeline.svelte';
 	import SessionMetadata from '$lib/components/sessions/SessionMetadata.svelte';
+	import SessionTimeline from '$lib/components/sessions/SessionTimeline.svelte';
+	import CostTimeline from '$lib/components/sessions/CostTimeline.svelte';
+	import { getSessionCost } from '$lib/api/cost';
 	import { Icon } from '$lib/components/icons';
 	import { getUserFriendlyError } from '$lib/utils/errors';
 	import { isTauri } from '$lib/utils/tauri';
@@ -13,6 +16,7 @@
 	const isInTauri = isTauri();
 
 	let session = $state<Session | null>(null);
+	let tokenUsages = $state<TokenUsage[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let exporting = $state(false);
@@ -32,8 +36,13 @@
 		}
 
 		try {
-			const result = await invoke<Session>('get_session', { id: sessionId });
-			session = result;
+			const id = sessionId ?? '';
+			const [sessionResult, costResult] = await Promise.all([
+				invoke<Session>('get_session', { id }),
+				getSessionCost(id)
+			]);
+			session = sessionResult;
+			tokenUsages = costResult;
 		} catch (err) {
 			error = getUserFriendlyError(err);
 			console.error('Failed to load session:', err);
@@ -171,14 +180,18 @@
 			</button>
 		</div>
 
+		<!-- Session Rhythm Timeline -->
+		<SessionTimeline {session} {tokenUsages} />
+
 		<div class="grid gap-6 lg:grid-cols-3">
 			<!-- Main Content: Message Timeline -->
 			<div class="lg:col-span-2">
 				<MessageTimeline {session} />
 			</div>
 
-			<!-- Sidebar: Metadata -->
-			<div class="lg:col-span-1">
+			<!-- Sidebar: Cost Timeline + Metadata -->
+			<div class="lg:col-span-1 space-y-4">
+				<CostTimeline {tokenUsages} />
 				<SessionMetadata {session} />
 			</div>
 		</div>

@@ -3,8 +3,9 @@ use std::collections::HashMap;
 use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::models::{
-    Analytics, AppError, DailyStats, HistoryEntry, Message, ProjectStats, SessionList,
-    SessionQuery, SessionRecord, SessionSummary, ToolStats, ToolUse,
+    Analytics, AppError, CostAnalytics, DailyCostStats, DailyStats, HistoryEntry, Message,
+    ModelCostStats, ProjectStats, SessionList, SessionQuery, SessionRecord, SessionSummary,
+    TokenUsage, ToolStats, ToolUse,
 };
 
 pub struct SqliteStore {
@@ -27,6 +28,10 @@ fn row_to_session_record(row: &rusqlite::Row) -> rusqlite::Result<SessionRecord>
         file_size_bytes: row.get(11)?,
         jsonl_path: row.get(12)?,
         last_indexed_at: row.get(13)?,
+        total_input_tokens: row.get::<_, Option<i64>>(14).unwrap_or(None),
+        total_output_tokens: row.get::<_, Option<i64>>(15).unwrap_or(None),
+        total_cost_usd: row.get::<_, Option<f64>>(16).unwrap_or(None),
+        efficiency_score: row.get::<_, Option<f64>>(17).unwrap_or(None),
     })
 }
 
@@ -38,6 +43,7 @@ impl SqliteStore {
         )?;
         let store = SqliteStore { conn };
         store.init_schema()?;
+        store.migrate_token_schema()?;
         Ok(store)
     }
 
@@ -46,6 +52,7 @@ impl SqliteStore {
         let conn = Connection::open_in_memory()?;
         let store = SqliteStore { conn };
         store.init_schema()?;
+        store.migrate_token_schema()?;
         Ok(store)
     }
 
@@ -124,13 +131,53 @@ impl SqliteStore {
         Ok(())
     }
 
+    fn migrate_token_schema(&self) -> Result<(), AppError> {
+        self.conn.execute_batch(
+            "
+            CREATE TABLE IF NOT EXISTS token_usages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id TEXT NOT NULL,
+                message_index INTEGER NOT NULL,
+                model TEXT NOT NULL,
+                input_tokens INTEGER DEFAULT 0,
+                output_tokens INTEGER DEFAULT 0,
+                cache_creation_tokens INTEGER DEFAULT 0,
+                cache_read_tokens INTEGER DEFAULT 0,
+                cost_usd REAL DEFAULT 0.0,
+                timestamp INTEGER NOT NULL,
+                FOREIGN KEY (session_id) REFERENCES sessions(id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_token_usages_session ON token_usages(session_id);
+            CREATE INDEX IF NOT EXISTS idx_token_usages_model ON token_usages(model);
+            CREATE INDEX IF NOT EXISTS idx_token_usages_timestamp ON token_usages(timestamp);
+            ",
+        )?;
+        let _ = self.conn.execute(
+            "ALTER TABLE sessions ADD COLUMN total_input_tokens INTEGER DEFAULT 0",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE sessions ADD COLUMN total_output_tokens INTEGER DEFAULT 0",
+            [],
+        );
+        let _ = self.conn.execute(
+            "ALTER TABLE sessions ADD COLUMN total_cost_usd REAL DEFAULT 0.0",
+            [],
+        );
+        let _ = self
+            .conn
+            .execute("ALTER TABLE sessions ADD COLUMN efficiency_score REAL", []);
+        Ok(())
+    }
+
     pub fn upsert_session(&self, s: &SessionRecord) -> Result<(), AppError> {
         self.conn.execute(
             "INSERT OR REPLACE INTO sessions
              (id, project_path, project_name, git_branch, started_at, ended_at,
               duration_ms, message_count, user_message_count, tool_use_count,
-              claude_version, file_size_bytes, jsonl_path, last_indexed_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+              claude_version, file_size_bytes, jsonl_path, last_indexed_at,
+              total_input_tokens, total_output_tokens, total_cost_usd, efficiency_score)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
             params![
                 s.id,
                 s.project_path,
@@ -146,6 +193,10 @@ impl SqliteStore {
                 s.file_size_bytes,
                 s.jsonl_path,
                 s.last_indexed_at,
+                s.total_input_tokens,
+                s.total_output_tokens,
+                s.total_cost_usd,
+                s.efficiency_score,
             ],
         )?;
         Ok(())
@@ -198,6 +249,10 @@ impl SqliteStore {
 
     pub fn delete_session_data(&self, session_id: &str) -> Result<(), AppError> {
         self.conn.execute(
+            "DELETE FROM token_usages WHERE session_id = ?1",
+            params![session_id],
+        )?;
+        self.conn.execute(
             "DELETE FROM file_changes WHERE session_id = ?1",
             params![session_id],
         )?;
@@ -245,7 +300,9 @@ impl SqliteStore {
         let mut stmt = self.conn.prepare(
             "SELECT id, project_path, project_name, git_branch, started_at, ended_at,
                     duration_ms, message_count, user_message_count, tool_use_count,
-                    claude_version, file_size_bytes, jsonl_path, last_indexed_at
+                    claude_version, file_size_bytes, jsonl_path, last_indexed_at,
+                    total_input_tokens, total_output_tokens, total_cost_usd,
+                    efficiency_score
              FROM sessions WHERE id = ?1",
         )?;
         let result = stmt
@@ -330,7 +387,9 @@ impl SqliteStore {
         let query_sql = format!(
             "SELECT id, project_path, project_name, git_branch, started_at, ended_at,
                     duration_ms, message_count, user_message_count, tool_use_count,
-                    claude_version, file_size_bytes, jsonl_path, last_indexed_at
+                    claude_version, file_size_bytes, jsonl_path, last_indexed_at,
+                    total_input_tokens, total_output_tokens, total_cost_usd,
+                    efficiency_score
              FROM sessions {} ORDER BY {} {} LIMIT ?{}",
             where_sql, sort_col, sort_dir, param_idx
         );
@@ -556,6 +615,254 @@ impl SqliteStore {
         })
     }
 
+    pub fn insert_token_usages(&self, usages: &[TokenUsage]) -> Result<(), AppError> {
+        let tx = self.conn.unchecked_transaction()?;
+        {
+            let mut stmt = tx.prepare(
+                "INSERT INTO token_usages (session_id, message_index, model, input_tokens, output_tokens, cache_creation_tokens, cache_read_tokens, cost_usd, timestamp)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            )?;
+            for u in usages {
+                stmt.execute(params![
+                    u.session_id,
+                    u.message_index,
+                    u.model,
+                    u.input_tokens,
+                    u.output_tokens,
+                    u.cache_creation_tokens,
+                    u.cache_read_tokens,
+                    u.cost_usd,
+                    u.timestamp,
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn update_session_cost_totals(
+        &self,
+        session_id: &str,
+        total_input: i64,
+        total_output: i64,
+        total_cost: f64,
+    ) -> Result<(), AppError> {
+        self.conn.execute(
+            "UPDATE sessions SET total_input_tokens = ?1, total_output_tokens = ?2, total_cost_usd = ?3 WHERE id = ?4",
+            params![total_input, total_output, total_cost, session_id],
+        )?;
+        Ok(())
+    }
+
+    pub fn update_session_efficiency(&self, session_id: &str, score: f64) -> Result<(), AppError> {
+        self.conn.execute(
+            "UPDATE sessions SET efficiency_score = ?1 WHERE id = ?2",
+            params![score, session_id],
+        )?;
+        Ok(())
+    }
+
+    pub fn get_hourly_efficiency(&self) -> Result<Vec<(i32, f64, i64)>, AppError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT CAST(strftime('%H', started_at/1000, 'unixepoch', 'localtime') AS INTEGER) as hour,
+                    AVG(efficiency_score) as avg_eff,
+                    COUNT(*) as cnt
+             FROM sessions
+             WHERE efficiency_score IS NOT NULL
+             GROUP BY hour
+             ORDER BY hour",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok((
+                row.get::<_, i32>(0)?,
+                row.get::<_, f64>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
+        })?;
+        let result: Vec<_> = rows.collect::<Result<Vec<_>, _>>()?;
+        Ok(result)
+    }
+
+    pub fn get_session_token_usages(&self, session_id: &str) -> Result<Vec<TokenUsage>, AppError> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, session_id, message_index, model, input_tokens, output_tokens,
+                    cache_creation_tokens, cache_read_tokens, cost_usd, timestamp
+             FROM token_usages WHERE session_id = ?1 ORDER BY timestamp ASC",
+        )?;
+        let usages = stmt
+            .query_map(params![session_id], |row| {
+                Ok(TokenUsage {
+                    id: row.get(0)?,
+                    session_id: row.get(1)?,
+                    message_index: row.get(2)?,
+                    model: row.get(3)?,
+                    input_tokens: row.get(4)?,
+                    output_tokens: row.get(5)?,
+                    cache_creation_tokens: row.get(6)?,
+                    cache_read_tokens: row.get(7)?,
+                    cost_usd: row.get(8)?,
+                    timestamp: row.get(9)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(usages)
+    }
+
+    pub fn get_cost_analytics(
+        &self,
+        date_range: Option<(i64, i64)>,
+        project: Option<&str>,
+    ) -> Result<CostAnalytics, AppError> {
+        let mut where_clauses: Vec<String> = Vec::new();
+        let mut bind_values: Vec<Box<dyn rusqlite::types::ToSql>> = Vec::new();
+        let mut param_idx = 1;
+
+        if let Some((start, end)) = date_range {
+            where_clauses.push(format!("t.timestamp >= ?{}", param_idx));
+            bind_values.push(Box::new(start));
+            param_idx += 1;
+            where_clauses.push(format!("t.timestamp <= ?{}", param_idx));
+            bind_values.push(Box::new(end));
+            param_idx += 1;
+        }
+        if let Some(proj) = project {
+            where_clauses.push(format!(
+                "t.session_id IN (SELECT id FROM sessions WHERE project_name = ?{})",
+                param_idx
+            ));
+            bind_values.push(Box::new(proj.to_string()));
+            // param_idx is not used after this, so no need to increment
+        }
+
+        let where_sql = if where_clauses.is_empty() {
+            String::new()
+        } else {
+            format!("WHERE {}", where_clauses.join(" AND "))
+        };
+
+        let refs: Vec<&dyn rusqlite::types::ToSql> =
+            bind_values.iter().map(|b| b.as_ref()).collect();
+
+        // Totals
+        let totals_sql = format!(
+            "SELECT COALESCE(SUM(input_tokens), 0), COALESCE(SUM(output_tokens), 0),
+                    COALESCE(SUM(cache_creation_tokens), 0), COALESCE(SUM(cache_read_tokens), 0),
+                    COALESCE(SUM(cost_usd), 0.0)
+             FROM token_usages t {}",
+            where_sql
+        );
+        let (total_input, total_output, total_cache_create, total_cache_read, total_cost): (
+            i64,
+            i64,
+            i64,
+            i64,
+            f64,
+        ) = self.conn.query_row(&totals_sql, refs.as_slice(), |row| {
+            Ok((
+                row.get(0)?,
+                row.get(1)?,
+                row.get(2)?,
+                row.get(3)?,
+                row.get(4)?,
+            ))
+        })?;
+
+        // By model
+        let mut by_model = HashMap::new();
+        {
+            let sql = format!(
+                "SELECT t.model, SUM(t.input_tokens), SUM(t.output_tokens),
+                        SUM(t.cache_creation_tokens), SUM(t.cache_read_tokens),
+                        SUM(t.cost_usd), COUNT(DISTINCT t.session_id)
+                 FROM token_usages t {} GROUP BY t.model",
+                where_sql
+            );
+            let mut stmt = self.conn.prepare(&sql)?;
+            let rows = stmt.query_map(refs.as_slice(), |row| {
+                Ok(ModelCostStats {
+                    model: row.get(0)?,
+                    input_tokens: row.get(1)?,
+                    output_tokens: row.get(2)?,
+                    cache_creation_tokens: row.get(3)?,
+                    cache_read_tokens: row.get(4)?,
+                    total_cost_usd: row.get(5)?,
+                    session_count: row.get(6)?,
+                })
+            })?;
+            for row in rows {
+                let stats = row?;
+                by_model.insert(stats.model.clone(), stats);
+            }
+        }
+
+        // By project
+        let mut by_project = HashMap::new();
+        {
+            let sql = format!(
+                "SELECT s.project_name, COALESCE(SUM(t.cost_usd), 0.0)
+                 FROM token_usages t
+                 JOIN sessions s ON t.session_id = s.id
+                 {} GROUP BY s.project_name",
+                if where_clauses.is_empty() {
+                    String::new()
+                } else {
+                    format!("WHERE {}", where_clauses.join(" AND "))
+                }
+            );
+            let mut stmt = self.conn.prepare(&sql)?;
+            let rows = stmt.query_map(refs.as_slice(), |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, f64>(1)?))
+            })?;
+            for row in rows {
+                let (name, cost) = row?;
+                by_project.insert(name, cost);
+            }
+        }
+
+        // By date
+        let by_date = {
+            let sql = format!(
+                "SELECT date(t.timestamp / 1000, 'unixepoch') as date,
+                        COALESCE(SUM(t.cost_usd), 0.0),
+                        COALESCE(SUM(t.input_tokens), 0),
+                        COALESCE(SUM(t.output_tokens), 0)
+                 FROM token_usages t {} GROUP BY date ORDER BY date ASC",
+                where_sql
+            );
+            let mut stmt = self.conn.prepare(&sql)?;
+            let rows = stmt.query_map(refs.as_slice(), |row| {
+                Ok(DailyCostStats {
+                    date: row.get(0)?,
+                    total_cost_usd: row.get(1)?,
+                    input_tokens: row.get(2)?,
+                    output_tokens: row.get(3)?,
+                })
+            })?;
+            rows.collect::<Result<Vec<_>, _>>()?
+        };
+
+        // Cache savings
+        let cache_savings = {
+            use crate::indexer::cost_calculator::calculate_cache_savings;
+            by_model
+                .values()
+                .map(|m| calculate_cache_savings(&m.model, m.cache_read_tokens))
+                .sum()
+        };
+
+        Ok(CostAnalytics {
+            total_cost_usd: total_cost,
+            total_input_tokens: total_input,
+            total_output_tokens: total_output,
+            total_cache_creation_tokens: total_cache_create,
+            total_cache_read_tokens: total_cache_read,
+            cache_savings_usd: cache_savings,
+            by_model,
+            by_project,
+            by_date,
+        })
+    }
+
     pub fn get_session_count(&self) -> Result<i64, AppError> {
         let count: i64 = self
             .conn
@@ -658,6 +965,10 @@ mod tests {
             file_size_bytes: 1024,
             jsonl_path: "/tmp/test.jsonl".to_string(),
             last_indexed_at: Some(1700000000000),
+            total_input_tokens: None,
+            total_output_tokens: None,
+            total_cost_usd: None,
+            efficiency_score: None,
         }
     }
 

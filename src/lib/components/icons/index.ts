@@ -33,6 +33,8 @@ export const iconPaths = {
     "M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M12 20h.01M5 13a10 10 0 0 1 5.5-2.5M15.5 10.5a10 10 0 0 1 3.5 2.5",
   bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
   alertCircle: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 8v4M12 16h.01",
+  dollarSign: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+  zap: "M13 2L3 14h9l-1 8 10-12h-9l1-8",
 } as const;
 
 export type IconName = keyof typeof iconPaths;

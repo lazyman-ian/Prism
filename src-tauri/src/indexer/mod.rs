@@ -1,3 +1,5 @@
+pub mod cost_calculator;
+pub mod efficiency;
 pub mod file_watcher;
 pub mod jsonl_parser;
 pub mod search_index;
@@ -120,6 +122,47 @@ impl Indexer {
                     self.store.insert_tool_uses(&parsed.tool_uses)?;
                     self.store
                         .insert_file_changes(&parsed.session.id, &parsed.file_changes)?;
+
+                    let usages_with_cost: Vec<_> = parsed
+                        .token_usages
+                        .into_iter()
+                        .map(|mut tu| {
+                            tu.cost_usd = cost_calculator::calculate_cost(
+                                &tu.model,
+                                tu.input_tokens,
+                                tu.output_tokens,
+                                tu.cache_creation_tokens,
+                                tu.cache_read_tokens,
+                            );
+                            tu
+                        })
+                        .collect();
+                    if !usages_with_cost.is_empty() {
+                        self.store.insert_token_usages(&usages_with_cost)?;
+                        let total_input: i64 =
+                            usages_with_cost.iter().map(|u| u.input_tokens).sum();
+                        let total_output: i64 =
+                            usages_with_cost.iter().map(|u| u.output_tokens).sum();
+                        let total_cost: f64 = usages_with_cost.iter().map(|u| u.cost_usd).sum();
+                        self.store.update_session_cost_totals(
+                            &parsed.session.id,
+                            total_input,
+                            total_output,
+                            total_cost,
+                        )?;
+                    }
+
+                    let eff = efficiency::calculate_efficiency(
+                        &parsed.session.id,
+                        parsed.session.message_count,
+                        parsed.session.user_message_count,
+                        parsed.session.duration_ms,
+                        &usages_with_cost,
+                        &parsed.tool_uses,
+                    );
+                    self.store
+                        .update_session_efficiency(&parsed.session.id, eff.overall_score)?;
+
                     self.store.upsert_indexed_file(&path_str, current_size)?;
 
                     self.search.add_session(
@@ -184,6 +227,44 @@ impl Indexer {
         self.store.insert_tool_uses(&parsed.tool_uses)?;
         self.store
             .insert_file_changes(&parsed.session.id, &parsed.file_changes)?;
+
+        let usages_with_cost: Vec<_> = parsed
+            .token_usages
+            .into_iter()
+            .map(|mut tu| {
+                tu.cost_usd = cost_calculator::calculate_cost(
+                    &tu.model,
+                    tu.input_tokens,
+                    tu.output_tokens,
+                    tu.cache_creation_tokens,
+                    tu.cache_read_tokens,
+                );
+                tu
+            })
+            .collect();
+        if !usages_with_cost.is_empty() {
+            self.store.insert_token_usages(&usages_with_cost)?;
+            let total_input: i64 = usages_with_cost.iter().map(|u| u.input_tokens).sum();
+            let total_output: i64 = usages_with_cost.iter().map(|u| u.output_tokens).sum();
+            let total_cost: f64 = usages_with_cost.iter().map(|u| u.cost_usd).sum();
+            self.store.update_session_cost_totals(
+                &parsed.session.id,
+                total_input,
+                total_output,
+                total_cost,
+            )?;
+        }
+
+        let eff = efficiency::calculate_efficiency(
+            &parsed.session.id,
+            parsed.session.message_count,
+            parsed.session.user_message_count,
+            parsed.session.duration_ms,
+            &usages_with_cost,
+            &parsed.tool_uses,
+        );
+        self.store
+            .update_session_efficiency(&parsed.session.id, eff.overall_score)?;
 
         let writer = self.search.create_writer()?;
         self.search.add_session(

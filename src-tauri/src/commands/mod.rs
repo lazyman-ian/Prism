@@ -1,4 +1,6 @@
 pub mod analytics;
+pub mod cost;
+pub mod efficiency;
 pub mod history;
 pub mod indexing;
 pub mod plans;

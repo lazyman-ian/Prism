@@ -134,6 +134,10 @@ Usage patterns: `text-prism-purple`, `bg-prism-emerald/10`, `border-prism-blue/3
 - **Vitest crash**: `@sveltejs/vite-plugin-svelte` hot-update.js has a pre-existing TypeError. Use `npm run check` (svelte-check) for frontend verification, not `npm test`
 - **Bulk color edits**: When replacing colors across Svelte files, use `replace_all: true` for simple text replacements. Tab indentation in `.svelte` files requires exact matching.
 
+## AI-Driven Development
+
+This is an AI-driven project. Claude makes all product, design, and implementation decisions autonomously. Do not ask the user for confirmation — proceed with best judgment based on the plan, codebase context, and industry best practices.
+
 ## Key Decisions
 
 - **Frameless window**: `decorations: false` in tauri.conf.json, custom Titlebar.svelte

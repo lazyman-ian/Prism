@@ -610,6 +610,82 @@ export type ToolName =
   | string; // Allow custom tools
 
 // ============================================================================
+// Cost & Token Types
+// ============================================================================
+
+/**
+ * Token usage record from a single assistant message
+ * Matches: TokenUsage in cost.rs
+ */
+export interface TokenUsage {
+  id: number;
+  session_id: string;
+  message_index: number;
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_tokens: number;
+  cache_read_tokens: number;
+  cost_usd: number;
+  timestamp: number;
+}
+
+/**
+ * Cost analytics aggregation
+ * Matches: CostAnalytics in cost.rs
+ */
+export interface CostAnalytics {
+  total_cost_usd: number;
+  total_input_tokens: number;
+  total_output_tokens: number;
+  total_cache_creation_tokens: number;
+  total_cache_read_tokens: number;
+  cache_savings_usd: number;
+  by_model: Record<string, ModelCostStats>;
+  by_project: Record<string, number>;
+  by_date: DailyCostStats[];
+}
+
+/**
+ * Per-model cost statistics
+ * Matches: ModelCostStats in cost.rs
+ */
+export interface ModelCostStats {
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_tokens: number;
+  cache_read_tokens: number;
+  total_cost_usd: number;
+  session_count: number;
+}
+
+/**
+ * Daily cost statistics
+ * Matches: DailyCostStats in cost.rs
+ */
+export interface DailyCostStats {
+  date: string;
+  total_cost_usd: number;
+  input_tokens: number;
+  output_tokens: number;
+}
+
+/**
+ * Efficiency score for a session
+ */
+export interface EfficiencyScore {
+  session_id: string;
+  overall_score: number;
+  dimensions: {
+    cost_efficiency: number;
+    tool_effectiveness: number;
+    iteration_quality: number;
+    time_utilization: number;
+  };
+}
+
+// ============================================================================
 // Task & Plan Types (Phase 6 - for mock data only)
 // ============================================================================
 

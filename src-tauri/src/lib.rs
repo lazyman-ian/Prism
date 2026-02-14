@@ -54,6 +54,10 @@ pub fn run() {
             commands::tasks::get_tasks,
             commands::tasks::update_task_status,
             commands::plans::get_plans,
+            commands::cost::get_cost_analytics,
+            commands::cost::get_session_cost,
+            commands::efficiency::get_session_efficiency,
+            commands::efficiency::get_hourly_efficiency,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

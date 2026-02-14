@@ -16,6 +16,10 @@ pub struct SessionSummary {
     pub user_message_count: i32,
     pub tool_use_count: i32,
     pub claude_version: Option<String>,
+    pub total_input_tokens: Option<i64>,
+    pub total_output_tokens: Option<i64>,
+    pub total_cost_usd: Option<f64>,
+    pub efficiency_score: Option<f64>,
 }
 
 /// Full session detail with messages and tool uses
@@ -51,6 +55,10 @@ pub struct SessionRecord {
     pub file_size_bytes: i64,
     pub jsonl_path: String,
     pub last_indexed_at: Option<i64>,
+    pub total_input_tokens: Option<i64>,
+    pub total_output_tokens: Option<i64>,
+    pub total_cost_usd: Option<f64>,
+    pub efficiency_score: Option<f64>,
 }
 
 impl SessionRecord {
@@ -67,6 +75,10 @@ impl SessionRecord {
             user_message_count: self.user_message_count,
             tool_use_count: self.tool_use_count,
             claude_version: self.claude_version.clone(),
+            total_input_tokens: self.total_input_tokens,
+            total_output_tokens: self.total_output_tokens,
+            total_cost_usd: self.total_cost_usd,
+            efficiency_score: self.efficiency_score,
         }
     }
 }

@@ -6,13 +6,14 @@ use chrono::DateTime;
 use log::warn;
 use serde_json::Value;
 
-use crate::models::{AppError, Message, SessionRecord, ToolUse};
+use crate::models::{AppError, Message, SessionRecord, TokenUsage, ToolUse};
 use crate::utils::paths::{dir_name_to_project_path, extract_project_name};
 
 pub struct ParsedSession {
     pub session: SessionRecord,
     pub messages: Vec<Message>,
     pub tool_uses: Vec<ToolUse>,
+    pub token_usages: Vec<TokenUsage>,
     pub text_content: String,
     pub file_changes: Vec<String>,
 }
@@ -36,6 +37,8 @@ pub fn parse_jsonl_file(path: &Path) -> Result<ParsedSession, AppError> {
     let mut tool_use_count = 0i32;
     let mut text_parts: Vec<String> = Vec::new();
     let mut file_changes: Vec<String> = Vec::new();
+    let mut token_usages: Vec<TokenUsage> = Vec::new();
+    let mut msg_index = 0i32;
 
     for line_result in reader.lines() {
         let line = match line_result {
@@ -179,6 +182,11 @@ pub fn parse_jsonl_file(path: &Path) -> Result<ParsedSession, AppError> {
                     content: preview,
                     tool_name,
                 });
+
+                if let Some(tu) = extract_token_usage(&entry, &session_id, msg_index, ts_val) {
+                    token_usages.push(tu);
+                }
+                msg_index += 1;
             }
             _ => {}
         }
@@ -226,6 +234,10 @@ pub fn parse_jsonl_file(path: &Path) -> Result<ParsedSession, AppError> {
         file_size_bytes: file_size,
         jsonl_path: path.to_string_lossy().to_string(),
         last_indexed_at: Some(chrono::Utc::now().timestamp_millis()),
+        total_input_tokens: None,
+        total_output_tokens: None,
+        total_cost_usd: None,
+        efficiency_score: None,
     };
 
     let text_content = text_parts.join("\n");
@@ -234,6 +246,7 @@ pub fn parse_jsonl_file(path: &Path) -> Result<ParsedSession, AppError> {
         session,
         messages,
         tool_uses,
+        token_usages,
         text_content,
         file_changes,
     })
@@ -330,6 +343,46 @@ fn extract_file_path_from_tool(entry: &Value) -> Option<String> {
         }
     }
     None
+}
+
+fn extract_token_usage(
+    entry: &Value,
+    session_id: &str,
+    msg_index: i32,
+    timestamp: i64,
+) -> Option<TokenUsage> {
+    let message = entry.get("message")?;
+    let usage = message.get("usage")?;
+    let model = message
+        .get("model")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown")
+        .to_string();
+
+    Some(TokenUsage {
+        id: 0,
+        session_id: session_id.to_string(),
+        message_index: msg_index,
+        model,
+        input_tokens: usage
+            .get("input_tokens")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0),
+        output_tokens: usage
+            .get("output_tokens")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0),
+        cache_creation_tokens: usage
+            .get("cache_creation_input_tokens")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0),
+        cache_read_tokens: usage
+            .get("cache_read_input_tokens")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0),
+        cost_usd: 0.0,
+        timestamp,
+    })
 }
 
 #[cfg(test)]
@@ -672,5 +725,36 @@ mod tests {
         for handle in handles {
             handle.join().unwrap();
         }
+    }
+
+    #[test]
+    fn test_parse_token_usage() {
+        let mut file = NamedTempFile::new().unwrap();
+        writeln!(file, r#"{{"type":"user","sessionId":"s1","cwd":"/test/proj","timestamp":"2026-02-07T10:00:00.000Z","uuid":"u1","message":{{"role":"user","content":"test"}}}}"#).unwrap();
+        writeln!(file, r#"{{"type":"assistant","sessionId":"s1","timestamp":"2026-02-07T10:00:01.000Z","uuid":"a1","parentUuid":"u1","message":{{"role":"assistant","model":"claude-sonnet-4-5-20250929","content":[{{"type":"text","text":"response"}}],"usage":{{"input_tokens":100,"cache_creation_input_tokens":500,"cache_read_input_tokens":200,"output_tokens":50}}}}}}"#).unwrap();
+
+        let result = parse_jsonl_file(file.path()).unwrap();
+        assert_eq!(result.token_usages.len(), 1);
+        let tu = &result.token_usages[0];
+        assert_eq!(tu.model, "claude-sonnet-4-5-20250929");
+        assert_eq!(tu.input_tokens, 100);
+        assert_eq!(tu.output_tokens, 50);
+        assert_eq!(tu.cache_creation_tokens, 500);
+        assert_eq!(tu.cache_read_tokens, 200);
+        assert_eq!(tu.message_index, 0);
+    }
+
+    #[test]
+    fn test_parse_no_usage_field() {
+        let mut file = NamedTempFile::new().unwrap();
+        writeln!(
+            file,
+            "{}",
+            make_jsonl_entry("assistant", "s1", "2026-02-07T10:00:00.000Z")
+        )
+        .unwrap();
+
+        let result = parse_jsonl_file(file.path()).unwrap();
+        assert_eq!(result.token_usages.len(), 0);
     }
 }

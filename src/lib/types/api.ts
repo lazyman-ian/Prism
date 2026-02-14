@@ -123,6 +123,49 @@ export interface Analytics {
   by_date: DailyStats[];
 }
 
+// Cost types
+export interface TokenUsage {
+  id: number;
+  session_id: string;
+  message_index: number;
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_tokens: number;
+  cache_read_tokens: number;
+  cost_usd: number;
+  timestamp: number;
+}
+
+export interface CostAnalytics {
+  total_cost_usd: number;
+  total_input_tokens: number;
+  total_output_tokens: number;
+  total_cache_creation_tokens: number;
+  total_cache_read_tokens: number;
+  cache_savings_usd: number;
+  by_model: Record<string, ModelCostStats>;
+  by_project: Record<string, number>;
+  by_date: DailyCostStats[];
+}
+
+export interface ModelCostStats {
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_tokens: number;
+  cache_read_tokens: number;
+  total_cost_usd: number;
+  session_count: number;
+}
+
+export interface DailyCostStats {
+  date: string;
+  total_cost_usd: number;
+  input_tokens: number;
+  output_tokens: number;
+}
+
 // Task types
 export interface Task {
   id: string;
